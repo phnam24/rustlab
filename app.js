@@ -8,7 +8,7 @@ const choiceCount = 30;
 const writtenCount = 10;
 const examLength = choiceCount + writtenCount;
 const letters = ["A", "B", "C", "D"];
-const names = ["Nền tảng Rust", "Từ kiểu đến thiết kế", "Kiểm thử và xử lý lỗi", "Luồng thực thi đồng thời", "Schema và ánh xạ", "Dịch vụ RPC", "Kết nối Rust – C++", "Tổng duyệt capstone"];
+const names = ["Nền tảng Rust", "Kiểu và ownership", "Kiểm thử và xử lý lỗi", "Luồng thực thi đồng thời", "Schema và ánh xạ", "Hợp đồng RPC", "Tương thích và retry", "Tổng ôn lý thuyết"];
 const pad = value => String(value).padStart(2, "0");
 const escape = value => String(value).replace(/[&<>"']/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[char]);
 const parse = (block, separator = "|") =>
@@ -16,7 +16,7 @@ const parse = (block, separator = "|") =>
 const choiceGuide = group => {
   if (group < 21) return `ch${group + 1}`;
   if (group === 21) return "appendices";
-  if (group < 26) return "learning-path";
+  if (group < 26) return ["ch4", "ch9", "ch10", "ch17"][group - 22];
   return `week${group - 21}`;
 };
 function makeChoice(group, id, [prompt, answer, first, second, third, explanation]) {
@@ -26,17 +26,23 @@ function makeChoice(group, id, [prompt, answer, first, second, third, explanatio
 const originalChoiceGroups = choiceSections.map(([, , block], group) =>
   parse(block).map((columns, item) => makeChoice(group, `c${group}-${item}`, columns)));
 
+const reviewedChoiceGroups = choiceRevisions.map((block, group) => parse(block, "§").map(
+  ([slot, ...columns], item) => ({ slot: Number(slot), question: makeChoice(group, `c${group}-review-${item}`, columns) })
+));
 const choiceGroups = originalChoiceGroups.map((original, group) => {
   const fixed = [...original];
   const extra = [];
   // The first eight items are fixed-exam slots. Positive slots keep the previous question in rotation.
-  for (const [item, [slot, ...columns]] of parse(choiceRevisions[group], "§").entries()) {
-    const question = makeChoice(group, `c${group}-review-${item}`, columns);
-    const index = Math.abs(Number(slot)) - 1;
-    if (index === -1) {
+  for (const { slot, question } of reviewedChoiceGroups[group]) {
+    const index = Math.abs(slot) - 1;
+    if (slot === 0) {
       extra.push(question);
     } else {
-      if (Number(slot) > 0) extra.push(fixed[index]);
+      if (slot > 0) extra.push(fixed[index]);
+      else {
+        const old = extra.indexOf(original[index]);
+        if (old >= 0) extra.splice(old, 1);
+      }
       fixed[index] = question;
     }
   }
@@ -45,7 +51,8 @@ const choiceGroups = originalChoiceGroups.map((original, group) => {
 const chapterGroups = choiceGroups.slice(0, 21);
 const unwindLines = text => text.replaceAll("⏎", "\n");
 const writtenGuides = ["ch4", "basics", "apps", "ch10", "tools", "ch15", "advanced", "week5", "week6", "week7"];
-const writtenGroups = writtenSections.map(([topic, scope, block], group) => block.trim().split("\n").map((line, item) => {
+function makeWritten(group, item, line, id = `w${group}-${item}`) {
+  const [topic, scope] = writtenSections[group];
   const [form, target, code, answer, explanation] = line.trim().split("§");
   const asyncExample = scope.startsWith("Chương 16") && [3, 4, 5].includes(item);
   const prompt = (form === "fill"
@@ -53,12 +60,19 @@ const writtenGroups = writtenSections.map(([topic, scope, block], group) => bloc
     : "Dự đoán chương trình in gì. Nếu không biên dịch, hãy nêu lý do.") +
     (asyncExample ? " Coi đoạn mã là thân của async main trên runtime Tokio." : " Coi đoạn mã là thân của fn main.");
   return {
-    id: `w${group}-${item}`, kind: "written", topic, scope, form, prompt,
+    id, kind: "written", topic, scope, form, prompt,
     code: unwindLines(code), target: unwindLines(target), solution: unwindLines(answer), explanation, guide: writtenGuides[group],
   };
+}
+const originalWrittenGroups = writtenSections.map(([, , block], group) =>
+  block.trim().split("\n").map((line, item) => makeWritten(group, item, line)));
+const writtenGroups = originalWrittenGroups.map((group, index) => group.map((question, item) => {
+  const revision = writtenTheoryRevisions[index]?.[item];
+  return revision ? makeWritten(index, item, revision, `w${index}-${item}-theory`) : question;
 }));
 const bank = [...choiceGroups.flat(), ...writtenGroups.flat()];
-const byId = new Map([...originalChoiceGroups.flat(), ...bank].map(question => [question.id, question]));
+const archived = [...originalChoiceGroups.flat(), ...reviewedChoiceGroups.flat().map(entry => entry.question), ...originalWrittenGroups.flat()];
+const byId = new Map([...archived, ...bank].map(question => [question.id, question]));
 
 let storageAvailable = true;
 function migrateExam(exam, legacy) {
@@ -297,6 +311,24 @@ const chapterMistakes = session => session.items
   .filter((_, index) => session.answers[index] !== 0)
   .map(item => item.id);
 
+function choiceButtons(item, question, selected, mode) {
+  const answered = selected !== undefined;
+  return `<div class="choices" role="group" aria-label="Chọn một đáp án">${item.order.map((option, index) => {
+    const result = !answered ? "" : option === 0 ? "correct" : option === selected ? "incorrect" : "";
+    return `<button type="button" class="choice chapter-choice ${result}" data-${mode}-answer="${option}" ${answered ? "disabled" : ""}>
+      <span class="letter">${letters[index]}</span><span>${escape(question.options[option])}</span>
+      ${result ? `<span class="chapter-mark">${result === "correct" ? "Đáp án đúng" : "Bạn chọn"}</span>` : ""}
+    </button>`;
+  }).join("")}</div>`;
+}
+
+function choiceFeedback(question, selected) {
+  return `<div class="answer-box chapter-feedback">
+    <h3 id="choice-feedback" tabindex="-1">${selected === 0 ? "Chính xác" : "Chưa đúng"}</h3>
+    ${modelAnswer(question)}
+  </div>`;
+}
+
 function renderChapter() {
   if (!chapterSession) return render("chapters", false);
   const { chapter, items, position, answers, retry } = chapterSession;
@@ -325,17 +357,9 @@ function renderChapter() {
     <div class="chapter-progress"><span class="chip">${retry ? "Ôn câu sai · " : ""}Câu ${position + 1}/${items.length}</span>
       <progress aria-label="Số câu đã trả lời" value="${answers.length}" max="${items.length}"></progress></div>
     <h2 id="chapter-question" tabindex="-1">${escape(question.prompt)}</h2>
-    <div class="choices">${item.order.map((option, index) => {
-      const result = !finished ? "" : option === 0 ? "correct" : option === selected ? "incorrect" : "";
-      return `<button type="button" class="choice chapter-choice ${result}" data-chapter-answer="${option}" ${finished ? "disabled" : ""}>
-        <span class="letter">${letters[index]}</span><span>${escape(question.options[option])}</span>
-        ${result ? `<span class="chapter-mark">${result === "correct" ? "Đáp án đúng" : "Bạn chọn"}</span>` : ""}
-      </button>`;
-    }).join("")}</div>
-    ${finished ? `<div class="answer-box chapter-feedback">
-      <h3 id="chapter-feedback" tabindex="-1">${selected === 0 ? "Chính xác" : "Chưa đúng"}</h3>
-      ${modelAnswer(question)}
-    </div><div class="chapter-actions"><button class="btn primary" data-action="chapter-next">${position + 1 === items.length ? "Xem kết quả" : "Câu tiếp theo →"}</button></div>` : ""}
+    ${choiceButtons(item, question, selected, "chapter")}
+    ${finished ? `${choiceFeedback(question, selected)}
+      <div class="chapter-actions"><button class="btn primary" data-action="chapter-next">${position + 1 === items.length ? "Xem kết quả" : "Câu tiếp theo →"}</button></div>` : ""}
     </section>`;
 }
 
@@ -345,7 +369,7 @@ function answerChapter(option) {
   chapterSession.answers.push(option);
   save();
   renderChapter();
-  main.querySelector("#chapter-feedback").focus();
+  main.querySelector("#choice-feedback").focus();
 }
 
 function nextChapterQuestion() {
@@ -416,12 +440,10 @@ function renderExam() {
   const section = sectionInfo(position);
   const selected = active.answers[item.id];
   const flagged = Boolean(active.flags[item.id]);
-  const field = question.kind === "choice" ? `<fieldset class="choices">
-    <legend class="sr-only">Chọn một đáp án</legend>
-    ${item.order.map((option, index) => `<label class="choice">
-      <input type="radio" name="choice" value="${option}" ${selected === option ? "checked" : ""}>
-      <span class="letter">${letters[index]}</span><span>${escape(question.options[option])}</span>
-    </label>`).join("")}</fieldset>`
+  const field = question.kind === "choice" ? `${choiceButtons(item, question, selected, "exam")}
+    ${selected === undefined
+      ? '<p class="field-note exam-choice-note">Chọn một lần để xem đúng/sai và lời giải.</p>'
+      : choiceFeedback(question, selected)}`
     : `${writtenPrompt(question)}
     <label class="answer-label" for="answer">Bài làm của bạn</label>
     <textarea id="answer" class="code-input" rows="3" spellcheck="false" placeholder="${question.form === "fill" ? "Nhập phần mã còn thiếu…" : "Nhập đầu ra hoặc lý do không biên dịch…"}"></textarea>`;
@@ -448,6 +470,16 @@ function renderExam() {
     </div>`;
   if (question.kind !== "choice") main.querySelector("#answer").value = selected ?? "";
   renderNavigator();
+}
+
+function answerExam(option) {
+  if (view !== "exam" || !checkTime() || ![0, 1, 2, 3].includes(option)) return;
+  const item = active.items[active.position];
+  if (byId.get(item.id).kind !== "choice" || answered(active, item)) return;
+  active.answers[item.id] = option;
+  save();
+  renderExam();
+  main.querySelector("#choice-feedback").focus();
 }
 
 function goTo(position) {
@@ -585,13 +617,14 @@ function renderReviewItems() {
 document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
-  const { view: destination, start, go, review, action, chapter, chapterAnswer } = button.dataset;
+  const { view: destination, start, go, review, action, chapter, chapterAnswer, examAnswer } = button.dataset;
   if (destination) render(destination);
   else if (start != null) startExam(start);
   else if (go != null) goTo(Number(go));
   else if (review) showReview(history.find(exam => exam.id === review));
   else if (chapter != null) chooseChapter(Number(chapter));
   else if (chapterAnswer != null) answerChapter(Number(chapterAnswer));
+  else if (examAnswer != null) answerExam(Number(examAnswer));
   else if (action === "chapter-next") nextChapterQuestion();
   else if (action === "chapter-retry" && chapterSession) startChapter(chapterSession.chapter, chapterMistakes(chapterSession));
   else if (action === "chapter-restart" && chapterSession) startChapter(chapterSession.chapter);
@@ -627,11 +660,7 @@ main.addEventListener("input", event => {
 
 main.addEventListener("change", event => {
   const input = event.target;
-  if (input.name === "choice" && checkTime()) {
-    active.answers[active.items[active.position].id] = Number(input.value);
-    save();
-    renderNavigator();
-  } else if (input.id === "bank-kind" || input.id === "bank-topic") {
+  if (input.id === "bank-kind" || input.id === "bank-topic") {
     bankFilters[input.id.slice(5)] = input.value;
     if (input.id === "bank-kind") {
       document.querySelector("#bank-topic").innerHTML = bankTopicOptions();

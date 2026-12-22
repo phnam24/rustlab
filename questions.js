@@ -234,7 +234,7 @@ Làm sao nhận một slice gồm toàn bộ Vec mà không clone?|&v[..]|v.clon
 Một String move vào use case và vẫn cần log ID sau đó. Cách thiết kế nào giữ ownership khi use case chỉ cần đọc?|Đổi input thành &str tại vị trí phù hợp|Clone cả request vô điều kiện|Đổi mọi dữ liệu thành &'static str|Dùng unsafe lấy địa chỉ cũ|Borrow thể hiện đúng hợp đồng khi use case không cần lưu giá trị.
 Muốn đảm bảo sửa số lượng trong Order luôn đi qua validation, đặt tên và visibility thế nào?|Field private, expose method kiểm tra và cập nhật|Field pub và validate viết ở README|Field mutable global|Field pub và gọi clone trước mọi lần sửa|Field private giữ đường cập nhật tập trung vào method.
 `],
-[`Use case, repository và thiserror`, `Tuần 2`, `
+[`Option, Result và thiserror`, `Tuần 2`, `
 Ai nên điều phối validate, tạo rồi lưu Order?|CreateOrder trong app|Client stub|Schema compiler|Database tự định nghĩa toàn bộ điều phối|App orchestration gọi domain và repository port.
 Domain có cần phụ thuộc vào các module adapter để biết cách lưu không?|Không, domain giữ invariant độc lập|Có, domain phải import capnp|Có, domain phải mở TCP|Có, domain phải chọn mock cho mọi caller|Implementation lưu trữ thuộc adapter; domain giữ quy tắc nghiệp vụ.
 #[from] trên field của variant thiserror sinh gì?|From cho kiểu nguồn và nhận diện source cho variant|Một trait Repository|Display cho mọi dependency|Cơ chế retry lỗi|thiserror tạo chuyển đổi From dùng được với ?.
@@ -244,7 +244,7 @@ Kết hợp #[derive(Error, Debug)] với #[error("...")] để làm gì?|Sinh E
 Port OrderRepository nên biểu diễn điều gì?|Các thao tác lưu/truy vấn mà app cần bằng kiểu nội bộ|Chi tiết frame RPC và schema reader|URL của DB cụ thể|Tên cột của adapter trong domain|Dependency inversion giữ contract hướng theo nhu cầu app.
 Khi model OrderStatus cố ý không có trạng thái “paid nhưng chưa tạo”, ích lợi là gì?|Một số trạng thái vô nghĩa không biểu diễn được|Skip mọi validation số lượng|Bắt buộc schema thay nullable|Mọi transition hợp lệ tự động|Kiểu encode tổ hợp hợp lệ; transition vẫn cần kiểm tra.
 `],
-[`Test fake, derive và config`, `Tuần 3`, `
+[`Trait, lifetime và kiểu lỗi`, `Tuần 3`, `
 Muốn test nhánh repository thất bại một cách xác định, dùng gì?|Fake được cấu hình trả RepoError cho lần gọi|Rút ngẫu nhiên mạng ở server thật|Đổi lỗi thành unwrap trong use case|Đợi timeout production|Fake kiểm soát điều kiện lỗi, giúp test nhanh và lặp lại được.
 Cặp trait nào thường cần cho newtype làm khóa HashMap?|Eq và Hash|Debug và Clone|Display và Send|Copy và Default|HashMap dựa vào Eq và Hash nhất quán.
 Nếu a == b theo Eq, Hash phải tuân theo điều gì?|a và b phải cho cùng hash với cùng hasher|Hash bắt buộc khác nhau|Chỉ khi a là reference|Không cần tương thích|Khóa bằng nhau cần cùng hash; collision của khóa khác nhau vẫn có thể xảy ra.
@@ -254,7 +254,7 @@ muốn xác minh retry budget được tính độc lập với chỉnh đồng 
 App nên biến lỗi repo thành gì khi trả ra transport?|Kiểu lỗi ứng dụng phân biệt nguyên nhân, transport tự map|String từ Debug của database|Mã Cap’n Proto ở domain|Panic toàn process|App giữ ngữ nghĩa lỗi; transport giữ contract công khai.
 Default config và override endpoint nên được áp dụng khi nào?|Trong bước dựng và validate Config lúc khởi động|Trong mỗi domain method|Trên mỗi lần truy cập repo bằng đọc env lại|Chỉ trong test production|Một Config hợp lệ đưa vào nơi cần dùng giúp dễ thử và tránh parse lặp.
 `],
-[`Tokio, tracing và kiểm thử concurrency`, `Tuần 4`, `
+[`Tokio, tracing và concurrency`, `Tuần 4`, `
 tokio::spawn trên runtime đa thread cần future thường có bounds nào?|Send + 'static|Copy + Eq|Unpin + Clone|Sync + Display|Task có thể được chuyển thread và sống lâu hơn scope gọi; output cũng có bounds phù hợp.
 Khi dùng std::sync::Mutex trong async, chiến lược nào lành mạnh cho đoạn đồng bộ ngắn?|Giữ guard trong scope ngắn và nhả trước .await|Giữ guard trong suốt gọi mạng|Gọi blocking sleep trong lock|Chuyển mọi lock thành raw pointer|Giữ synchronous guard qua .await có thể block, deadlock hoặc làm future không Send.
 Tracing span khác event ra sao?|Span có khoảng thời gian và context; event ghi một thời điểm|Span chỉ là chuỗi; event mới có dữ liệu có cấu trúc|Span luôn tương đương OS thread|Event luôn tự có request ID từ mạng|Dùng span để nhóm sự kiện theo một thao tác.
@@ -274,7 +274,7 @@ Reader mới đọc message cũ thiếu field mới dùng giá trị nào?|Defau
 Để build script ghi rõ phụ thuộc tệp schema, dùng gì?|cargo:rerun-if-changed=path/to/file.capnp|cargo fmt -- path/to/file.capnp|cargo clean trong main|println! trong handler RPC|Build script phát chỉ thị để Cargo chạy lại khi schema thay đổi.
 Schema union hữu ích để giải quyết gì?|Một trong nhiều kết quả có payload khác nhau|Bảo đảm retry|Thay thế mọi enum và field list|Tạo class C++ tự động với inheritance|Union mang discriminant và trường active, ví dụ thành công hoặc lỗi.
 `],
-[`Cap’n Proto RPC server`, `Tuần 6`, `
+[`Giao thức RPC và hợp đồng lỗi`, `Tuần 6`, `
 Luồng handler mỏng hợp lý nhất là gì?|Decode → map/validate → gọi use case → build response|Decode → gọi DB trực tiếp → bỏ qua domain|Build response → validate sau|Clone toàn bộ request vào domain|Handler giữ logic giao thức; use case và domain giữ hành vi nghiệp vụ.
 Để build danh sách response với generated builder, cần gì?|Khởi tạo list với số phần tử hợp lệ rồi điền theo index|Set list length vô hạn|Push trực tiếp mọi Vec bằng phép gán tự động|Chép Rust struct vào raw wire|Cap’n Proto dùng builder do codegen tạo; kiểm tra giới hạn và chuyển kiểu số an toàn.
 Pagination đáng tin cậy cần gì ngoài limit?|Thứ tự ổn định và cursor tương thích với thứ tự|Thứ tự HashMap ở runtime|Tải mọi order vào một response|Dùng timestamp không kèm tie-breaker khi có trùng|Cursor và cách sắp phải hỗ trợ tiếp tục không lặp/bỏ item trong contract đã định.
@@ -294,7 +294,7 @@ Hợp đồng Rust–C++ cần thống nhất gì?|Cùng schema, ordinals, units
 Retry budget tổng cần tính các khoảng nào?|Thời gian gọi từng lần và backoff, trong deadline tổng|Chỉ thời gian chờ response cuối|Chỉ số lần gọi, không thời gian|Chỉ lúc server rảnh|Deadline ngăn tổng thời gian bị kéo dài vì retry và backoff.
 Để kiểm tra interop khi chưa có C++ service, bằng chứng tốt nhất có thể làm gì?|Compile chung schema ở hai toolchain và test fixtures hợp đồng nếu có|Gọi rust-only fake rồi coi là C++ live test|Tự đổi ordinal của C++|Không cần đọc schema|Fixtures/compile xác minh phần contract; chạy thật còn là bước khác.
 `],
-[`Hardening và capstone`, `Tuần 8`, `
+[`Giới hạn đầu vào và graceful shutdown`, `Tuần 8`, `
 Khi client gửi list rất lớn, nên kiểm tra limit khi nào?|Trước khi cấp phát, map toàn bộ hoặc gọi use case|Sau khi clone và xử lý xong|Sau khi gửi response|Chỉ trong benchmark|Kiểm tra sớm tránh công việc vượt giới hạn; các giới hạn decode cũng cần cấu hình ở biên.
 Pipeline graceful shutdown hợp lý?|Ngừng nhận mới, thông báo hủy/drain, chờ với deadline|Join vô hạn trước khi gửi tín hiệu|Drop tài nguyên trước khi cho task biết|Chỉ log rồi nhận request như cũ|Tách thời điểm bắt đầu shutdown, thông báo và đợi task kết thúc.
 Muốn giảm clone ở mapping mà app chỉ đọc, ưu tiên gì?|Mượn dữ liệu nơi lifetime phù hợp, allocate khi cần sở hữu|Clone toàn bộ request tại mỗi layer|Đổi thành &'static bằng leak|Dùng raw pointer để né borrowing|Owned và borrowed APIs cần phản ánh nhu cầu sử dụng.
@@ -308,7 +308,7 @@ Checklist hoàn tất capstone nên gồm gì?|Chạy test/fmt/clippy, demo RPC,
 
 /* One group per section above. Append revisions so their saved IDs stay stable.
    Slot 1–8 places a question in a fixed exam.
-   A negative slot retires the previous question from new exams.
+   A negative slot retires the previous question and the original from new exams.
    Slot 0 adds a question to the bank and random exams only. */
 const choiceRevisions = [
 String.raw`
@@ -429,3 +429,82 @@ String.raw`
 -6§Mã lỗi NOT_FOUND đã công khai. Một lỗi mới là ORDER_EXPIRED. Cách nào giữ hành vi của client cũ khi nâng phiên bản server?§Giữ nghĩa của NOT_FOUND, thêm ORDER_EXPIRED và quy định fallback cho client chưa nhận diện§Dùng NOT_FOUND cho cả hai ngay cả khi client hiểu là không có đơn§Đổi số của NOT_FOUND và cấp số cũ cho ORDER_EXPIRED§Dùng thông báo Debug của server làm mã lỗi§Client cũ có thể quyết định hành động dựa vào mã hiện có. Giữ mã và ngữ nghĩa cũ, quy định cách xử lý mã mới.
 `
 ];
+
+// Theory replacements and extra questions, keyed by the original section index.
+for (const [section, block] of Object.entries({
+  3: String.raw`
+0§let a = [String::from("cam")]; let b = a; dùng a[0] sau đó có hợp lệ không?§Không, array có phần tử String nên không Copy§Có, mọi array đều Copy§Có, phép gán deep clone từng String§Không, vì array không cho truy cập bằng index§Array chỉ Copy khi kiểu phần tử Copy. Phép gán này move cả array.
+`,
+  8: String.raw`
+0§let x: Result<u32, &str> = Err("bad"); x.or_else(|_| Ok::<u32, &str>(7)) cho gì?§Ok(7)§Err("bad")§Some(7)§Panic§or_else gọi closure trên Err và trả Result từ closure.
+`,
+  11: String.raw`
+-1§Tại sao kiểu Vec<&'a str> trả từ hàm tìm kiếm có thể độc lập với lifetime của query?§Mỗi lát cắt mượn nội dung, query chỉ dùng để so sánh§Closure filter luôn clone query vào từng phần tử§Vec tự nâng mọi lifetime thành static§Mỗi phần tử mượn chung cả query và nội dung§Lifetime output mô tả dữ liệu được trỏ tới. Query có thể hết scope trước output.
+`,
+  12: String.raw`
+0§Iterator của array [1, 2, 3] chạy .map(|n| n * 2).take(2).sum::<i32>(). Giá trị là gì?§6§12§3§4§take(2) giới hạn hai item đầu sau map, là 2 và 4.
+`,
+  14: String.raw`
+0§Có thể gọi trực tiếp value.drop() để chạy destructor của một kiểu implement Drop không?§Không, dùng std::mem::drop(value) để tiêu thụ và hủy sớm§Có, nếu value là mut§Có, nếu gọi qua shared borrow§Không, mọi giá trị chỉ drop lúc process thoát§Rust cấm gọi Drop::drop tường minh. std::mem::drop nhận giá trị theo ownership.
+`,
+  15: String.raw`
+0§Nếu T: Sync thì trait nào đúng cho &T theo định nghĩa?§&T: Send§&T: Send chỉ khi T: Copy§T bắt buộc Copy§T bắt buộc Default§Sync nghĩa là shared reference &T có thể được chuyển an toàn sang thread khác.
+`,
+  16: String.raw`
+0§Hai future chạy qua tokio::join! trong cùng một task. Future thứ nhất chạy CPU lâu mà không yield. Điều gì có thể xảy ra?§Future thứ hai bị chậm poll trong thời gian đó§Runtime luôn chuyển future thứ hai sang thread khác§join! luôn cắt preemptive sau mỗi dòng Rust§Future thứ nhất tự động trả Err sau một khoảng thời gian cố định§Hai nhánh dùng cùng task. Nhánh giữ thread lâu có thể trì hoãn nhánh còn lại.
+`,
+  18: String.raw`
+0§let [head, tail @ ..] = [1, 2, 3]; head và tail là gì?§1 và [2, 3]§1 và [1, 2, 3]§[1] và [2, 3]§[1, 2] và 3§Mẫu giữ phần tử đầu vào head và gắn phần còn lại vào tail.
+`,
+  19: String.raw`
+0§Một iterator có associated type Item = String. next(&mut self) trả kiểu nào?§Option<String>§Option<&String> bắt buộc§String§Result<String, E>§Iterator::next dùng Option<Self::Item>. Item ở đây là giá trị sở hữu.
+`,
+  22: String.raw`
+-7§let a = [1, 2, 3, 4]; let (l, r) = a.split_at(2); độ dài của hai slice là gì?§2 và 2§3 và 1§1 và 3§2 và 3§split_at(2) chia tại biên chỉ số 2, tạo a[..2] và a[2..].
+0§Với let a = String::from("Rust"); let r = &a; let t = r;, sau đó dùng cả r và t được không?§Có, &String là shared reference có Copy§Không, vì r bị move khi gán t§Không, vì a bị clone ngầm§Chỉ khi a được khai báo mut§Phép gán copy reference. Hai reference cùng mượn String do a sở hữu.
+`,
+  23: String.raw`
+-1§let e: Result<u8, &str> = Err("invalid"); e.map(|n| n + 1).map_err(str::len) cho giá trị gì?§Err(7)§Ok(7)§Err("invalid")§Ok(1)§map bỏ qua Err. map_err đổi lỗi văn bản thành độ dài 7 byte.
+-2§Option<Option<u8>> đang là Some(None). Gọi flatten() cho gì?§None§Some(0)§Some(None)§Err(())§flatten bỏ một lớp Option. Some chứa None nên kết quả là None.
+-4§Some(3).and_then(|n| if n % 2 == 0 { Some(n / 2) } else { None }) trả gì?§None§Some(1)§Some(3)§Some(None)§Closure được gọi với 3 và trả None. and_then trả trực tiếp Option từ closure.
+-5§Cho enum State { Idle, Ready(String) }. Trong match &state { State::Ready(name) => …, State::Idle => … }, name có kiểu gì?§&String§String§&mut String§Option<String>§Match trên shared reference suy ra borrow của payload. Ownership vẫn thuộc state.
+-7§Nếu error enum dùng #[from] cho một lỗi nguồn cụ thể, toán tử ? có thể tận dụng điều gì?§Phép chuyển From từ lỗi nguồn sang lỗi đích§Copy để bỏ bản gốc của lỗi§Deref để coi Err như Ok§Cơ chế khôi phục giá trị mặc định§From cung cấp phép chuyển cần khi lan truyền Err tương thích.
+-8§let x: Result<u32, &str> = Ok(4); x.ok() trả kiểu và giá trị nào?§Option<u32>, Some(4)§Option<Result<u32, &str>>, Some(Ok(4))§Result<u32, &str>, Ok(4)§Option<&str>, None§ok() chuyển Ok(T) thành Some(T) và biến Err thành None.
+0§let e = Err::<u8, _>("oops"); e.map_err(str::len).unwrap_or(9) trả gì?§9§4§Err(4)§Panic§map_err cho Err(4). unwrap_or lấy fallback 9 vì giá trị vẫn ở nhánh Err.
+`,
+  24: String.raw`
+-1§fn length(s: &str) -> usize { s.len() } nhận &String ở chỗ gọi nhờ cơ chế nào?§Deref coercion từ &String sang &str§Move String vào tham số§Copy tất cả byte sang heap mới§Suy ra s phải có lifetime static§String deref tới str. Compiler có thể điều chỉnh shared borrow sang kiểu tham số.
+-4§fn prefix(s: &str) -> &str { &s[..0] } có cần ghi lifetime tường minh không?§Không, lifetime đầu ra được gắn với lifetime input duy nhất§Có, vì kết quả là một slice khác s§Có, vì chỉ slice có lifetime static mới trả được§Không, vì kết quả tự sở hữu dữ liệu§Với một lifetime input, elision dùng lifetime đó cho output reference.
+-7§Vì sao f64 có PartialEq nhưng không có Eq?§NaN không bằng chính nó, vi phạm tính phản xạ§Vì f64 có kích thước phụ thuộc máy§Vì f64 không có toán tử ==§Vì mọi kiểu có PartialEq đều bị cấm implement Eq§Eq đòi tính phản xạ. NaN là phản ví dụ.
+-8§#[derive(PartialEq, Eq, Hash)] cho struct Key(u32, u32). Hai Key cùng field thứ nhất nhưng khác field thứ hai có bằng nhau không?§Không, derive so sánh cả hai field§Có, chỉ field đầu được so sánh§Có, nếu chúng có thể bị trùng hash§Tùy thứ tự chèn vào HashMap§PartialEq được derive theo cả hai field. Hash trùng không tự làm hai khóa bằng nhau.
+0§Test trả Result<(), E> thấy Err(e), nhưng không panic. Test runner ghi kết quả gì?§Thất bại§Thành công vì không panic§Bỏ qua mặc định§Chỉ thất bại nếu có should_panic§Result từ test hỗ trợ báo thất bại trực tiếp bằng Err.
+`,
+  25: String.raw`
+-4§tokio::spawn(async { 5u32 }) trả một JoinHandle. Khi await handle và task hoàn tất thành công, kết quả là gì?§Ok(5)§5§Some(5)§Ok(Ok(5))§Await JoinHandle cho Result<T, JoinError>. Output của thân task ở đây là u32.
+-8§Một runtime async chỉ dùng một thread. Hai future I/O được poll xen kẽ trên thread đó. Mô tả nào đúng?§Có concurrency, không cần parallelism CPU§Có parallelism CPU vì có hai future§Mỗi future bắt buộc chiếm một OS thread§Future thứ hai chỉ có thể được poll sau khi cái đầu hoàn tất§Concurrency cho phép công việc tiến triển xen kẽ. Parallelism đòi thực thi đồng thời.
+0§Sau khi future trả Poll::Pending, waker có vai trò gì?§Báo executor lên lịch poll lại khi có thể tiến triển§Đánh dấu future đã hoàn tất§Chuyển Output thành Option§Bắt caller chặn thread cho đến lần poll tiếp§Pending diễn tả trạng thái chưa sẵn sàng. Waker là cách đưa task trở lại lịch chạy.
+`,
+  26: String.raw`
+-3§Vì sao hai ứng dụng Rust và C++ có thể đọc cùng message Cap’n Proto dù kiểu struct trong bộ nhớ khác nhau?§Cả hai giải mã theo cùng schema và định dạng wire§Rust và C++ bắt buộc có cùng layout struct§Schema chỉ dùng để đặt tên còn message dùng layout Rust§Hai phía chia sẻ địa chỉ struct qua mạng§Interop dựa vào hợp đồng wire và schema. Kiểu của mỗi ngôn ngữ cung cấp cách truy cập riêng.
+-5§Một reader mượn dữ liệu từ buffer. Giá trị nào có thể giữ nội dung text sau khi buffer bị drop?§String sở hữu bản sao của text§&str trỏ vào buffer cũ§&String trỏ vào owner đã drop§Reader giữ shared reference vào buffer cũ§Sở hữu dữ liệu khi cần dùng vượt quá lifetime của buffer.
+-7§Một field số đã công bố có default 10. Reader mới đổi default thành 20. Với một message cũ không chứa field, reader mới diễn giải thành gì?§20, theo default trong schema mới§10, vì message luôn chứa schema cũ§Lỗi, vì default không thuộc schema§0, vì field thiếu luôn đọc ra 0§Field vắng được đọc theo default của schema reader đang dùng. Đổi default có thể đổi nghĩa dữ liệu cũ.
+`,
+  27: String.raw`
+-1§Một lời gọi RPC gửi gì qua mạng để server nhận biết thao tác?§Định danh phương thức cùng tham số mã hóa theo giao thức§Địa chỉ con trỏ tới hàm Rust ở client§Mã nguồn Rust của caller§Hàm main và toàn bộ biến local của client§RPC gửi dữ liệu lời gọi theo giao thức. Địa chỉ bộ nhớ chỉ có ý nghĩa trong tiến trình chứa nó.
+-2§Vì sao đổi đơn vị quantity từ chiếc sang hộp có thể phá tương thích dù kiểu vẫn là UInt32?§Reader cũ hiểu cùng số theo nghĩa cũ§Ordinal tự tăng khi đổi đơn vị§UInt32 tự ghi kèm đơn vị lúc encode§Thay đổi đơn vị luôn gây lỗi parse§Hai phía có thể đọc cùng bytes và hiểu khác nhau. Tương thích wire và tương thích ngữ nghĩa cần được kiểm riêng.
+-5§Cho kết quả Result<Option<u64>, Timeout>. Ok(None) biểu thị gì?§Lời gọi hoàn tất nhưng không có giá trị§Lời gọi vượt deadline§Lời gọi thành công với giá trị 0§Lời gọi hoàn tất nhưng gây panic§Ok ngoài cho biết thao tác hoàn tất. None trong biểu thị vắng dữ liệu.
+-7§Một phiên bản schema đổi ordinal của method đã công bố. Vì sao client cũ có thể gọi sai?§Ordinal là một phần định danh method trên wire§Client chọn method bằng tên file Rust§Ordinal chỉ dùng để format schema§Mọi method có parameter giống nhau đều tương đương§Phiên bản cũ gửi ordinal theo schema cũ. Thay đổi số hiệu đã công bố có thể làm server hiểu là thao tác khác.
+`,
+  28: String.raw`
+-1§Idempotency của một thao tác tạo có nghĩa gì khi lặp cùng request hợp lệ theo hợp đồng?§Gửi lại cùng ý định không tạo thêm side effect tương đương lần đầu§Mỗi lần gọi phải tạo một record mới§Server bắt buộc trả cùng status ngay cả khi hợp đồng không quy định§Client có thể đổi payload tùy ý mà vẫn là cùng thao tác§Hợp đồng thường dùng idempotency key và kiểm payload để nhận ra cùng một ý định.
+-4§Client timeout sau khi request đã rời máy. Điều gì suy ra được về side effect ở server?§Chưa thể kết luận server đã thực hiện hay chưa§Server chắc chắn rollback§Server chắc chắn chưa nhận request§Server chắc chắn đã commit§Timeout là quan sát của client. Server có thể còn xử lý hoặc đã hoàn tất.
+-5§Hai hệ thống dùng chung schema nhưng một bên hiểu giá là đồng và bên kia hiểu là xu. Tương thích nào thất bại?§Tương thích ngữ nghĩa§Tương thích cú pháp chỉ vì tên crate khác§Tương thích compiler bắt buộc phải thấy lỗi kiểu§Không có vấn đề vì cùng kiểu số§Hai bên đọc được số nhưng gán nghĩa khác nhau. Đơn vị cần thuộc hợp đồng.
+-8§Một lỗi cho biết input sai định dạng. Nếu giữ nguyên input và điều kiện, retry thường đem lại gì?§Lặp lại lỗi validation§Chắc chắn thành công sau backoff§Tự đổi payload thành hợp lệ§Bắt buộc làm server rollback request khác§Retry phù hợp với lỗi tạm thời. Lỗi validation cần sửa nguyên nhân.
+`,
+  29: String.raw`
+-7§Trong graceful shutdown, drain request đã nhận nghĩa là gì?§Cho công việc đang xử lý hoặc đã vào queue hoàn tất theo hợp đồng và giới hạn chờ§Tiếp tục nhận request mới đến deadline§Drop ngay mọi task và dữ liệu dùng chung§Đợi vô hạn vì shutdown luôn phải hoàn tất mọi việc§Drain tách công việc đang giữ khỏi intake mới. Deadline giới hạn thời gian chờ.
+0§Chuỗi "éa" có đúng 3 byte. Nếu hợp đồng nhận từ 1 đến 3 byte, chuỗi này ở trường hợp nào?§Hợp lệ và nằm đúng biên trên§Không hợp lệ vì é ngoài ASCII§Vượt giới hạn vì String có metadata§Không hợp lệ vì chỉ có hai scalar§Giới hạn đếm byte payload UTF-8, không đếm số scalar hoặc phần quản lý của String.
+`,
+})) {
+  choiceRevisions[section] = choiceRevisions[section].trimEnd() + "\n" + block.trimStart();
+}

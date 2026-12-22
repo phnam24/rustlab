@@ -101,3 +101,20 @@ fill§3§let quantity_wire: u32 = 3;⏎let quantity_domain: u64 = u64::___(quant
 output§§let codes = [(0, "OK"), (1, "NOT_FOUND")];⏎let wire_code = 9;⏎let mapped = codes.iter().find(|&&(n, _)| n == wire_code).map(|&(_, label)| label).unwrap_or("UNKNOWN");⏎println!("{mapped}");§UNKNOWN§Reader cũ cần fallback khi nhận mã mới chưa nhận diện.
 `],
 ];
+
+/* Revisions keep the old snippets available to already-saved attempts. */
+const writtenTheoryRevisions = {
+  3: {
+    6: 'fill§9§trait ReadId { fn id(&self) -> u64; }⏎struct Book(u64);⏎impl ReadId for Book { fn id(&self) -> u64 { self.0 } }⏎fn id_of(value: &impl ___) -> u64 { value.id() }⏎println!("{}", id_of(&Book(9)));§ReadId§Trait bound cho phép thân hàm gọi id trên reference tới kiểu triển khai ReadId.',
+  },
+  7: {
+    6: 'fill§None§let value = 256u16;⏎let narrowed = u8::___(value).ok();⏎println!("{narrowed:?}");§try_from§256 vượt phạm vi u8. try_from trả Err và ok chuyển Err thành None.',
+  },
+  8: {
+    6: 'output§§let raw = Some(Some(7u8));⏎let flat = raw.flatten();⏎let absent: Option<Option<u8>> = Some(None);⏎println!("{flat:?} {:?}", absent.flatten());§Some(7) None§flatten bỏ một lớp Option. Some(None) trở thành None.',
+    7: 'fill§12§let a: Result<u32, &str> = Ok(4);⏎let b = a.___(|x| Ok(x * 3));⏎println!("{}", b.unwrap());§and_then§and_then gọi closure trên Ok và giữ một lớp Result thay vì lồng hai lớp.',
+  },
+  9: {
+    5: 'output§§let (tx, rx) = std::sync::mpsc::channel();⏎tx.send(2).unwrap();⏎tx.send(4).unwrap();⏎drop(tx);⏎println!("{}", rx.into_iter().sum::<i32>());§6§Sau khi mọi sender drop, iterator vẫn tiêu thụ dữ liệu đã buffer và dừng khi kênh hết item.',
+  },
+};
