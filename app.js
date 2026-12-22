@@ -11,15 +11,39 @@ const letters = ["A", "B", "C", "D"];
 const names = ["Nền tảng Rust", "Từ kiểu đến thiết kế", "Kiểm thử và xử lý lỗi", "Luồng thực thi đồng thời", "Schema và ánh xạ", "Dịch vụ RPC", "Kết nối Rust – C++", "Tổng duyệt capstone"];
 const pad = value => String(value).padStart(2, "0");
 const escape = value => String(value).replace(/[&<>"']/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[char]);
-const parse = block => block.trim().split("\n").map(line => line.trim().split("|").map(part => part.trim()));
+const parse = (block, separator = "|") =>
+  block.trim().split("\n").map(line => line.trim().split(separator).map(part => part.trim()));
+const choiceGuide = group => {
+  if (group < 21) return `ch${group + 1}`;
+  if (group === 21) return "appendices";
+  if (group < 26) return "learning-path";
+  return `week${group - 21}`;
+};
+function makeChoice(group, id, [prompt, answer, first, second, third, explanation]) {
+  const [topic, scope] = choiceSections[group];
+  return { id, kind: "choice", topic, scope, prompt, options: [answer, first, second, third], explanation, guide: choiceGuide(group) };
+}
+const originalChoiceGroups = choiceSections.map(([, , block], group) =>
+  parse(block).map((columns, item) => makeChoice(group, `c${group}-${item}`, columns)));
 
-const choiceGroups = choiceSections.map(([topic, scope, block], group) => parse(block).map(
-  ([prompt, answer, ...rest], item) => ({
-    id: `c${group}-${item}`, kind: "choice", topic, scope, prompt,
-    options: [answer, ...rest.slice(0, 3)], explanation: rest[3],
-  })
-));
+const choiceGroups = originalChoiceGroups.map((original, group) => {
+  const fixed = [...original];
+  const extra = [];
+  // The first eight items are fixed-exam slots. Positive slots keep the previous question in rotation.
+  for (const [item, [slot, ...columns]] of parse(choiceRevisions[group], "§").entries()) {
+    const question = makeChoice(group, `c${group}-review-${item}`, columns);
+    const index = Math.abs(Number(slot)) - 1;
+    if (index === -1) {
+      extra.push(question);
+    } else {
+      if (Number(slot) > 0) extra.push(fixed[index]);
+      fixed[index] = question;
+    }
+  }
+  return [...fixed, ...extra];
+});
 const unwindLines = text => text.replaceAll("⏎", "\n");
+const writtenGuides = ["ch4", "basics", "apps", "ch10", "tools", "ch15", "advanced", "week5", "week6", "week7"];
 const writtenGroups = writtenSections.map(([topic, scope, block], group) => block.trim().split("\n").map((line, item) => {
   const [form, target, code, answer, explanation] = line.trim().split("§");
   const asyncExample = scope.startsWith("Chương 16") && [3, 4, 5].includes(item);
@@ -29,11 +53,11 @@ const writtenGroups = writtenSections.map(([topic, scope, block], group) => bloc
     (asyncExample ? " Coi đoạn mã là thân của async main trên runtime Tokio." : " Coi đoạn mã là thân của fn main.");
   return {
     id: `w${group}-${item}`, kind: "written", topic, scope, form, prompt,
-    code: unwindLines(code), target: unwindLines(target), solution: unwindLines(answer), explanation,
+    code: unwindLines(code), target: unwindLines(target), solution: unwindLines(answer), explanation, guide: writtenGuides[group],
   };
 }));
 const bank = [...choiceGroups.flat(), ...writtenGroups.flat()];
-const byId = new Map(bank.map(question => [question.id, question]));
+const byId = new Map([...originalChoiceGroups.flat(), ...bank].map(question => [question.id, question]));
 
 let storageAvailable = true;
 function migrateExam(exam, legacy) {
@@ -342,11 +366,12 @@ function renderBank() {
 const normalize = term => term.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d");
 
 function modelAnswer(question) {
-  if (question.kind === "choice") return `<strong>Đáp án đúng · ${escape(question.options[0])}</strong><p>${escape(question.explanation)}</p>`;
+  const reference = `<p><a href="on-thi-rust.html#${question.guide}" target="_blank" rel="noopener">Ôn lại mục liên quan ↗</a></p>`;
+  if (question.kind === "choice") return `<strong>Đáp án đúng · ${escape(question.options[0])}</strong><p>${escape(question.explanation)}</p>${reference}`;
   const example = question.form === "fill" ? question.code.replace("___", () => question.solution) : question.solution;
   return `<strong>${question.form === "fill" ? "Một cách điền đúng" : "Kết quả và giải thích"}</strong>
     ${question.form === "compile" ? `<p>${escape(example)}</p>` : codeBlock(example)}
-    <p>${escape(question.explanation)}</p>`;
+    <p>${escape(question.explanation)}</p>${reference}`;
 }
 
 function renderBankItems() {

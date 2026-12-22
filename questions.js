@@ -305,3 +305,117 @@ Coverage quan trọng cho shutdown có request đang xử lý là gì?|Xác nh�
 Checklist hoàn tất capstone nên gồm gì?|Chạy test/fmt/clippy, demo RPC, cập nhật README và tag mốc đã xác minh|Chỉ tag trước khi test|Chỉ build debug|Bỏ docs codegen vì mã tự giải thích|Các kiểm tra và tài liệu là một phần tiêu chí bàn giao.
 `]
 );
+
+/* One group per section above. Slot 1–8 places a question in a fixed exam.
+   A negative slot retires the previous question from new exams.
+   Slot 0 adds a question to the bank and random exams only. */
+const choiceRevisions = [
+String.raw`
+1§Cargo.toml cho phép nhiều phiên bản, còn lần build dùng phiên bản đã khóa. Xem phiên bản Cargo đã resolve ở đâu?§Cargo.lock§Cargo.toml§rust-toolchain.toml§target/debug§Manifest ghi yêu cầu dependency. Lockfile ghi phiên bản thực tế đã được resolve.
+`,
+String.raw`
+2§Buffer đang chứa "12". Lần đọc tiếp theo nối "3\n" vào buffer. Sau trim và parse::<u32>(), kết quả là gì?§Ok(123)§Ok(3)§Ok(12)§Err vì trim giữ newline cuối§read_line nối vào String. Muốn mỗi lượt chỉ dùng input mới, hãy clear buffer trước lần đọc kế tiếp.
+0§read_line(&mut s) trả Ok(0) với stdin chưa lỗi. Điều đó thường cho biết gì?§Không còn byte để đọc vì đã gặp EOF§Người dùng vừa nhập một dòng chỉ có newline§Parse số nguyên cho ra 0§Buffer tự động được xóa§Dòng trống có newline vẫn đọc được ít nhất một byte. Ok(0) mô tả EOF.
+`,
+String.raw`
+3§Cho let x = 255u8;. Bộ kết quả của x.checked_add(1), x.wrapping_add(1), x.saturating_add(1) theo thứ tự là gì?§None, 0, 255§Some(0), 0, 255§None, 255, 0§Some(255), 0, 0§checked_add báo tràn, wrapping_add quay về 0 theo độ rộng 8 bit, saturating_add giữ ở biên 255.
+0§let total = { let n = 5; n * 2; }; println!("{total:?}"); in gì?§()§10§5§Lỗi vì println! yêu cầu Display§Dấu chấm phẩy sau n * 2 khiến block trả unit. {:?} in unit bằng Debug.
+`,
+String.raw`
+4§let mut s = String::from("a"); let r = &s; s.push('b'); println!("{r}"); xảy ra điều gì?§Lỗi biên dịch vì r vẫn được dùng sau khi push cần mượn mutable§In a vì r giữ bản sao cũ§In ab vì push luôn dùng buffer cũ§Panic nếu cấp phát lại, còn compiler cho qua§Shared borrow còn được dùng ở println! nên chồng lên mutable borrow của push.
+0§Với let s = "éx"; gọi s.get(..1) cho kết quả gì?§None§Some("é")§Panic do slice tách giữa ký tự§Lỗi biên dịch vì get chỉ nhận một chỉ số nguyên§get với range kiểm biên byte UTF-8 và trả None cho range không hợp lệ.
+`,
+String.raw`
+-2§Một struct có field quantity: u32 thông thường. Receiver nào cho phép đổi field tại chỗ và giữ instance để caller dùng tiếp?§&mut self§&self§self§Không có receiver§Field u32 thông thường cần quyền truy cập mutable. self sẽ tiêu thụ giá trị non-Copy của caller.
+5§Cho struct Order { name: String, quantity: u32 }. Sau let new = Order { quantity: 8, ..old }; biểu thức nào vẫn hợp lệ?§old.quantity§old.name.len()§drop(old)§old.name.clone()§Chỉ name được lấy từ old và bị move. quantity của old vẫn có thể đọc riêng.
+`,
+String.raw`
+6§let opt = Some(String::from("cam")); sau if let Some(s) = opt.as_ref() { println!("{s}"); }, opt có trạng thái gì?§Vẫn là Some(String) và còn dùng được§Trở thành None vì if let đã lấy payload§Không còn dùng được vì String bị move§Được đổi vĩnh viễn thành Option<&String>§as_ref tạo một Option chứa borrow. if let nhận borrow đó và không lấy ownership của String.
+`,
+String.raw`
+-4§Order là pub struct của crate thư viện; field id không có pub. Một binary dùng API của thư viện có đọc order.id trực tiếp được không?§Không, field có visibility riêng§Có, vì binary cùng package nên cùng crate§Có, vì u64 là Copy§Có, nếu import Order bằng use§Binary và library là hai crate. Public struct không làm field trở thành public.
+7§Một package có cả src/main.rs và src/lib.rs. crate:: ở trong main.rs bắt đầu tại đâu?§Crate root của binary§Crate root của library trong cùng package§Thư mục gốc Cargo workspace§Module cha của main.rs§Cả hai target là crate riêng. Binary có thể dùng library qua tên crate và API public.
+`,
+String.raw`
+8§let mut v = vec![String::from("a"), String::from("b")]; let x = v.pop(); kiểu của x và độ dài của v là gì?§Option<String> và 1§Option<&String> và 1§String và 2§Option<String> và 2§pop lấy ownership phần tử cuối ra khỏi Vec và giảm len đi 1.
+0§let s = "mèo"; s.len() và s.chars().count() lần lượt là gì?§4 và 3§3 và 3§4 và 4§5 và 3§m và o mỗi ký tự chiếm một byte, è chiếm hai byte. Tổng là bốn byte và ba scalar.
+`,
+String.raw`
+1§fn next(s: &str) -> Option<u32> { let n = s.parse::<u32>().ok()?; n.checked_add(1) } trả gì với "x"?§None§Err(ParseIntError)§Some(0)§Panic do ?§ok chuyển lỗi parse thành None. ? trong hàm trả Option trả None sớm.
+0§Giả sử fn fallback() -> u32 in "fallback" rồi trả 9. Ok::<u32, &str>(2).unwrap_or(fallback()) có in gì và trả gì?§In fallback, trả 2§Không in, trả 2§In fallback, trả 9§Không in, trả 9§Đối số fallback() được đánh giá trước khi gọi unwrap_or. Muốn chỉ gọi ở nhánh Err, dùng unwrap_or_else.
+`,
+String.raw`
+2§fn first(x: &str, y: &str) -> &str { x } đứng riêng. Compiler xử lý thế nào?§Báo lifetime đầu ra chưa rõ dù thân hàm chỉ trả x§Suy ra đầu ra mượn x vì compiler đọc thân hàm§Suy ra cả x và y là &'static str§Trả &str có lifetime bằng scope của hàm first§Elision cho x và y hai lifetime khác nhau. Viết fn first<'a>(x: &'a str, y: &str) -> &'a str để chỉ nguồn của output.
+0§T: 'static trong bound của spawned task có cho phép T = String và được drop khi task xong không?§Có, String sở hữu dữ liệu và đáp ứng bound này§Không, phải dùng &'static String§Không, String phải tồn tại tới cuối process§Có, vì bound tự chuyển String thành Copy§Bound hạn chế borrow ngắn nằm trong kiểu. Giá trị sở hữu vẫn được drop bình thường.
+`,
+String.raw`
+3§Test ví dụ mã nằm trong doc comment của public function để giữ tài liệu chạy đúng. Dùng cơ chế nào?§Doctest của rustdoc qua cargo test --doc§Unit test chỉ chạy khi cargo build§Integration test bắt buộc viết lại ví dụ vào tests/§cargo fmt --check tự chạy ví dụ§Rustdoc trích và kiểm thử code block Rust phù hợp trong tài liệu. --doc chọn phần doctest.
+`,
+String.raw`
+4§Đọc từ BufReader bằng BufRead::lines() và đọc từ String bằng str::lines(). Hai kiểu Item lần lượt là gì?§io::Result<String> và &str§String và io::Result<&str>§io::Result<&str> và String§&str và &str§Đọc từ stream có thể lỗi và mỗi dòng được sở hữu. Chuỗi đã ở bộ nhớ cho slice mượn.
+`,
+String.raw`
+5§Với let v = vec![1, 2]; let it = v.iter().copied().filter(|n| *n > 0); kiểu của n trong predicate và Item của it lần lượt là gì?§&i32 và i32§i32 và &i32§i32 và i32§&&i32 và &i32§copied cho i32. filter mượn item để gọi predicate rồi chuyển item gốc đi tiếp.
+0§let s = String::from("hi"); let f = move || s.len(); f() có thể được gọi nhiều lần không?§Có, closure sở hữu s và mỗi lần gọi chỉ đọc s§Không, move bắt buộc closure chỉ là FnOnce§Không, lần gọi đầu tự drop s§Có, vì String được copy vào mỗi lần gọi§move chọn cách capture. Trait gọi phụ thuộc thân closure dùng capture ra sao.
+`,
+String.raw`
+6§Workspace có pricing và cli. Lệnh chỉ chọn package pricing để chạy kiểm thử là gì?§cargo test -p pricing§cargo test pricing§cargo test --workspace -- pricing§cargo run -p pricing§-p chọn package. Đối số vị trí pricing của cargo test lọc theo tên test.
+`,
+String.raw`
+7§let x = RefCell::new(1); let view = x.borrow(); let denied = x.try_borrow_mut().is_err(); drop(view); let allowed = x.try_borrow_mut().is_ok(); hai biến bool là gì?§true, true§false, true§true, false§Lỗi biên dịch do borrow checker cấm lời gọi đầu§RefCell kiểm lúc chạy. Guard shared cản borrow mutable cho tới khi bị drop.
+0§let owner = Rc::new(1); let weak = Rc::downgrade(&owner); drop(owner); weak.upgrade() trả gì?§None§Some(Rc giữ 1)§Err(WeakError)§Panic§Weak giữ liên kết yếu. Payload đã drop khi strong count về 0.
+`,
+String.raw`
+8§Channel std::sync::mpsc đang rỗng nhưng một Sender clone còn sống. recv() và try_recv() có hành vi nào?§recv chờ; try_recv báo Empty§Cả hai báo Disconnected§recv báo Empty; try_recv chờ§Cả hai trả Ok(None)§Sender còn sống có thể gửi tiếp. try_recv phân biệt rỗng tạm thời với disconnect.
+`,
+String.raw`
+1§async fn work() { println!("chạy"); } rồi trong main: let f = work(); drop(f); println!("xong"); stdout là gì?§Chỉ xong§chạy rồi xong§xong rồi chạy§Lỗi biên dịch vì gọi async fn từ main đồng bộ§Gọi hàm tạo future. Thân async chưa chạy vì future bị drop trước khi được poll.
+0§timeout(d, rpc).await trả Ok(Err(e)) khi rpc có output Result<Order, RpcError>. Điều gì đã xảy ra?§Future RPC hoàn tất trước hạn và tự trả lỗi e§Lớp timeout hết hạn§Task bị detach và chưa có kết quả§RPC thành công nhưng dữ liệu Order rỗng§Ok ngoài cho biết future đã hoàn tất. Err bên trong đến từ RPC. Hết hạn sẽ ở Err ngoài.
+`,
+String.raw`
+2§Trait có fn draw(&self) và fn inspect<T>(&self, value: T) where Self: Sized. Giả sử các yêu cầu dyn khác đều thỏa. Có thể làm gì qua &dyn Trait?§Gọi draw, còn inspect cần receiver kiểu Sized phù hợp§Gọi cả hai vì T suy ra lúc chạy§Chỉ gọi inspect vì có bound Sized§Không tạo được &dyn Trait vì trait có bất kỳ method generic nào§where Self: Sized loại method đó khỏi interface dispatch động. draw vẫn dùng được qua vtable.
+`,
+String.raw`
+3§Cho let opt = Some(String::from("x")); và if let Some(s) = &opt { ... }. s có kiểu gì?§&String§String§&mut String§Option<&String>§Khi match shared reference tới enum, match ergonomics bind payload bằng shared reference.
+0§match Some(4) { Some(n @ 1..=5) if n % 2 == 1 => "lẻ", Some(2 | 4) => "chẵn", _ => "khác" } cho giá trị nào?§"chẵn"§"lẻ"§"khác"§Lỗi vì nhánh đầu đã bắt mọi giá trị 1 đến 5§Range nhánh đầu khớp nhưng guard sai. Nhánh Some(2 | 4) mới được chọn.
+`,
+String.raw`
+4§let scale = 3; let f: fn(i32) -> i32 = |x| x * scale; có biên dịch không?§Không, closure capture scale nên không coerce thành fn pointer§Có, vì scale là kiểu Copy§Có, vì chữ ký đầu vào và đầu ra đúng§Không, vì mọi closure đều bị cấm dùng với fn pointer§Closure không capture có thể coerce thành fn pointer. Capture, kể cả một số nguyên Copy, vẫn cần môi trường.
+0§&str và str khác nhau thế nào về kích thước kiểu?§&str có kích thước biết trước, str là kiểu có kích thước động§Cả hai luôn có kích thước bằng số byte của text§str có kích thước một con trỏ, &str thay đổi theo text§str và &str là hai tên của chung một kiểu§str trực tiếp chứa vùng UTF-8 chưa biết độ dài ở compile time. &str mang địa chỉ và độ dài.
+`,
+String.raw`
+5§Queue còn hai job, mọi Sender đã drop và worker dùng for job in receiver. Sau đó worker làm gì?§Xử lý hai job rồi thoát vòng lặp§Thoát ngay và bỏ hai job đã buffer§Xử lý một job rồi chờ sender mới§Panic ngay tại job đầu tiên§Kênh vẫn cho đọc dữ liệu đã buffer sau khi ngắt kết nối. Vòng for kết thúc khi hết dữ liệu và sender.
+`,
+String.raw`
+6§Manifest Cargo vắng trường edition. Cargo chọn edition nào vì tương thích ngược?§2015§2018§2021§Edition mới nhất mà rustc hỗ trợ§Cargo mặc định 2015 cho manifest thiếu trường này. Giá trị cargo new ghi vào manifest mới là chuyện riêng.
+0§Bạn gặp ví dụ của sách dùng Rust cũ. Nên kiểm gì để so sánh chính xác với Rust Book stable hiện tại?§Edition, phiên bản toolchain và cách đánh số chương§Chỉ phiên bản VS Code§Chỉ tên thư mục dự án§Chỉ Cargo.lock để suy ra edition nguồn§Edition khai ở manifest. Toolchain xác định compiler và thư viện sẵn có. Các ấn bản có thể đổi số chương.
+`,
+String.raw`
+-4§Muốn b giữ bản sao nội dung gốc, sau đó sửa a mà vẫn in được cả hai String độc lập. Nên khai báo b thế nào?§let b = a.clone();§let b = a;§let b = &a;§let b = &mut a;§clone cho b ownership riêng. Phép gán trực tiếp move a, còn reference chỉ mượn dữ liệu.
+`,
+String.raw`
+7§Nếu số lượng 0 bị từ chối trước khi lưu, test use case nên kiểm thêm điều gì ngoài lỗi trả về?§Repository fake ghi nhận 0 lần gọi save§Repository fake nhận một Order rồi tự xóa§Mã lỗi cụ thể của HTTP server§Config bắt buộc có endpoint production§Đếm số lần gọi kiểm được invariant về side effect ngay cả khi test chạy không có mạng.
+`,
+String.raw`
+-6§Một truy vấn repository trả Result<Option<Order>, RepoError>. Ok(None) khác Err(e) thế nào?§Ok(None) là truy vấn thành công nhưng không tìm thấy; Err(e) là truy vấn thất bại§Cả hai nghĩa là không tồn tại order§Ok(None) là timeout; Err(e) là order không tồn tại§Ok(None) biểu thị lỗi mapping schema§Hai lớp biểu diễn hai câu hỏi riêng: truy vấn có chạy thành công không và dữ liệu có tồn tại không.
+`,
+String.raw`
+8§Đo elapsed để tính deadline trong Tokio, đồng hồ hệ thống có thể bị chỉnh. Nên dùng loại mốc nào?§Instant§SystemTime§Duration đứng riêng làm mốc thời điểm bắt đầu§Một chuỗi giờ local§Instant phù hợp để đo thời gian trôi. Duration biểu diễn khoảng thời gian, không tự ghi thời điểm bắt đầu.
+`,
+String.raw`
+1§Thêm memo @2 :Text = "" vào schema cũ có hai field. Reader cũ đọc message mới và reader mới đọc message cũ thấy gì?§Reader cũ đọc được field cũ; reader mới thấy memo rỗng§Reader cũ từ chối vì kích thước khác; reader mới thấy lỗi thiếu field§Reader cũ thấy memo rỗng; reader mới không đọc được field cũ§Cả hai đều phải có schema mới để đọc message§Ordinal và kiểu cũ được giữ ổn định. Reader mới có default khi field thêm chưa có trong message.
+0§Phân biệt binary capnp, crate capnpc và crate capnp trong Rust. Phương án nào đúng?§Compiler schema, tích hợp codegen lúc build, thư viện đọc/ghi message§Thư viện Rust đọc message, compiler riêng cho C++, runtime Tokio§Compiler schema, thư viện HTTP, crate xử lý retry§Ba tên cùng chỉ capnp-rpc§Tài liệu phân biệt công cụ compile, build dependency bọc công cụ và runtime library đọc/ghi.
+`,
+String.raw`
+-8§RPC trả dữ liệu hợp lệ về cú pháp nhưng yêu cầu hủy đơn đã thanh toán. Thành phần nào quyết định chuyển trạng thái này có được phép?§Domain áp quy tắc trạng thái; adapter map lỗi thành phản hồi§Schema compiler quyết định từ ordinal của status§Generated reader quyết định từ byte length của payload§Client quyết định thay server dựa trên sách hướng dẫn§Adapter kiểm dữ liệu giao thức. Domain giữ invariant nghiệp vụ và app điều phối.
+0§ListOrders có hai đơn cùng created_at. Vì sao cursor chỉ chứa created_at có thể thiếu đơn ở trang kế tiếp?§Timestamp trùng không xác định một vị trí duy nhất; thêm id làm khóa phụ§Cursor phải chứa toàn bộ payload mới có thứ tự§Timestamp được tự đổi khi đọc lần hai§HashMap luôn đảo thứ tự khi tạo trang tiếp theo§Dùng thứ tự và cursor nhất quán như (created_at, id) để phân biệt các mục cùng thời điểm.
+`,
+String.raw`
+2§Deadline tổng 500 ms. Lần gọi đầu hết 350 ms, backoff kế tiếp 100 ms. Còn tối đa bao nhiêu cho lần gọi thứ hai, bỏ qua overhead?§50 ms§150 ms§400 ms§500 ms§Phải tính cả thời gian gọi và backoff vào budget tổng. 500 trừ 350 trừ 100 bằng 50 ms.
+0§Thử đọc một fixture Rust tạo bằng reader C++. Kiểm tra đó cung cấp bằng chứng gì?§Hai phía đọc được dữ liệu wire của ca đã kiểm, chưa đo được hành vi mạng§Mọi timeout và retry đều đúng§Rust String và std::string có chung ABI§Mọi giá trị enum tương lai tự tương thích§Fixture giúp xác minh hợp đồng dữ liệu giữa các phiên bản hoặc ngôn ngữ.
+`,
+String.raw`
+-8§Service đang shutdown và có một request đã vào xử lý. Trình tự nào khớp graceful shutdown có deadline?§Ngừng nhận mới, báo dừng hoặc drain, chờ trong giới hạn rồi xử lý task còn lại theo policy§Drop tài nguyên chung trước rồi mới báo worker§Tiếp tục nhận request vô hạn cho tới khi mọi worker tự thoát§Chờ task kết thúc vô hạn rồi mới đóng intake§Dừng intake kiểm soát công việc mới. Deadline giới hạn thời gian chờ phần đã nhận.
+0§Giới hạn tên 4 byte UTF-8. Với "éé" và "ééé", kết quả kiểm độ dài lần lượt là gì?§Chấp nhận, từ chối§Chấp nhận, chấp nhận§Từ chối, chấp nhận§Từ chối, từ chối§Mỗi é chiếm hai byte. Hai ký tự đúng giới hạn, ba ký tự vượt giới hạn.
+`
+];
