@@ -306,7 +306,8 @@ Checklist hoàn tất capstone nên gồm gì?|Chạy test/fmt/clippy, demo RPC,
 `]
 );
 
-/* One group per section above. Slot 1–8 places a question in a fixed exam.
+/* One group per section above. Append revisions so their saved IDs stay stable.
+   Slot 1–8 places a question in a fixed exam.
    A negative slot retires the previous question from new exams.
    Slot 0 adds a question to the bank and random exams only. */
 const choiceRevisions = [
@@ -328,6 +329,7 @@ String.raw`
 String.raw`
 -2§Một struct có field quantity: u32 thông thường. Receiver nào cho phép đổi field tại chỗ và giữ instance để caller dùng tiếp?§&mut self§&self§self§Không có receiver§Field u32 thông thường cần quyền truy cập mutable. self sẽ tiêu thụ giá trị non-Copy của caller.
 5§Cho struct Order { name: String, quantity: u32 }. Sau let new = Order { quantity: 8, ..old }; biểu thức nào vẫn hợp lệ?§old.quantity§old.name.len()§drop(old)§old.name.clone()§Chỉ name được lấy từ old và bị move. quantity của old vẫn có thể đọc riêng.
+-3§Cho Cart không implement Copy và có fn into_owner(self) -> String. Sau let owner = cart.into_owner(); gọi cart.count() có biên dịch không?§Không, into_owner đã lấy ownership của cart§Có, vì chỉ field owner bị move tại caller§Có, nếu count chỉ nhận &self§Không, vì mọi lời gọi method đều move receiver§Receiver self nhận toàn bộ Cart theo giá trị. Caller không còn Cart để mượn qua count.
 `,
 String.raw`
 6§let opt = Some(String::from("cam")); sau if let Some(s) = opt.as_ref() { println!("{s}"); }, opt có trạng thái gì?§Vẫn là Some(String) và còn dùng được§Trở thành None vì if let đã lấy payload§Không còn dùng được vì String bị move§Được đổi vĩnh viễn thành Option<&String>§as_ref tạo một Option chứa borrow. if let nhận borrow đó và không lấy ownership của String.
@@ -343,10 +345,13 @@ String.raw`
 String.raw`
 1§fn next(s: &str) -> Option<u32> { let n = s.parse::<u32>().ok()?; n.checked_add(1) } trả gì với "x"?§None§Err(ParseIntError)§Some(0)§Panic do ?§ok chuyển lỗi parse thành None. ? trong hàm trả Option trả None sớm.
 0§Giả sử fn fallback() -> u32 in "fallback" rồi trả 9. Ok::<u32, &str>(2).unwrap_or(fallback()) có in gì và trả gì?§In fallback, trả 2§Không in, trả 2§In fallback, trả 9§Không in, trả 9§Đối số fallback() được đánh giá trước khi gọi unwrap_or. Muốn chỉ gọi ở nhánh Err, dùng unwrap_or_else.
+-8§Cho fn read() -> Result<String, std::io::Error> và fn load() -> Result<String, AppError> { let s = read()?; Ok(s) }. Nếu read trả Err(io_error), load làm gì khi có impl From<std::io::Error> for AppError?§Trả sớm Err với AppError chuyển từ io_error§Panic rồi bỏ qua impl From§Chuyển Err thành Ok(String::new())§Tiếp tục đến Ok(s) và đặt s thành AppError§? lấy giá trị từ Ok. Với Err, nó chuyển kiểu lỗi phù hợp rồi trả sớm.
 `,
 String.raw`
 2§fn first(x: &str, y: &str) -> &str { x } đứng riêng. Compiler xử lý thế nào?§Báo lifetime đầu ra chưa rõ dù thân hàm chỉ trả x§Suy ra đầu ra mượn x vì compiler đọc thân hàm§Suy ra cả x và y là &'static str§Trả &str có lifetime bằng scope của hàm first§Elision cho x và y hai lifetime khác nhau. Viết fn first<'a>(x: &'a str, y: &str) -> &'a str để chỉ nguồn của output.
 0§T: 'static trong bound của spawned task có cho phép T = String và được drop khi task xong không?§Có, String sở hữu dữ liệu và đáp ứng bound này§Không, phải dùng &'static String§Không, String phải tồn tại tới cuối process§Có, vì bound tự chuyển String thành Copy§Bound hạn chế borrow ngắn nằm trong kiểu. Giá trị sở hữu vẫn được drop bình thường.
+-5§Trong crate của bạn, có thể viết trực tiếp impl std::fmt::Display for Vec<u8> không?§Không, cả trait lẫn kiểu đều từ ngoài crate§Có, vì crate dùng Vec<u8> trong một hàm public§Có, nếu dùng use std::fmt::Display§Có, vì u8 cụ thể khiến Vec trở thành kiểu cục bộ§Orphan rule từ chối implementation này. Có thể định nghĩa newtype cục bộ bọc Vec rồi implement Display cho newtype.
+-6§fn label(ok: bool) -> impl Display { if ok { 1u32 } else { "lỗi" } } có biên dịch không?§Không, hai nhánh trả hai kiểu cụ thể khác nhau§Có, vì u32 và &str đều implement Display§Có, Rust tự chuyển cả hai nhánh thành String§Có, impl Display tự boxing từng nhánh§Kiểu trả impl Trait ẩn một kiểu cụ thể. Dùng một kiểu chung, ví dụ String, nếu muốn hai nhánh trả được.
 `,
 String.raw`
 3§Test ví dụ mã nằm trong doc comment của public function để giữ tài liệu chạy đúng. Dùng cơ chế nào?§Doctest của rustdoc qua cargo test --doc§Unit test chỉ chạy khi cargo build§Integration test bắt buộc viết lại ví dụ vào tests/§cargo fmt --check tự chạy ví dụ§Rustdoc trích và kiểm thử code block Rust phù hợp trong tài liệu. --doc chọn phần doctest.
@@ -392,6 +397,7 @@ String.raw`
 `,
 String.raw`
 -4§Muốn b giữ bản sao nội dung gốc, sau đó sửa a mà vẫn in được cả hai String độc lập. Nên khai báo b thế nào?§let b = a.clone();§let b = a;§let b = &a;§let b = &mut a;§clone cho b ownership riêng. Phép gán trực tiếp move a, còn reference chỉ mượn dữ liệu.
+-8§Module domain cung cấp pub struct Order với field quantity: u32 private. Code ở module khác, không phải hậu duệ, cập nhật quantity bằng cách nào nếu có pub fn set_quantity(&mut self, n: u32) -> Result<(), Error>?§Gọi set_quantity, nhận Result và xử lý lỗi validation§Gán trực tiếp order.quantity = n vì Order là pub§Gán trực tiếp nếu trước đó dùng use Order§Gọi set_quantity qua shared borrow &Order§Field private đóng đường gán trực tiếp ở caller này. Method nhận &mut self và là nơi kiểm đầu vào.
 `,
 String.raw`
 7§Nếu số lượng 0 bị từ chối trước khi lưu, test use case nên kiểm thêm điều gì ngoài lỗi trả về?§Repository fake ghi nhận 0 lần gọi save§Repository fake nhận một Order rồi tự xóa§Mã lỗi cụ thể của HTTP server§Config bắt buộc có endpoint production§Đếm số lần gọi kiểm được invariant về side effect ngay cả khi test chạy không có mạng.
@@ -401,14 +407,17 @@ String.raw`
 `,
 String.raw`
 8§Đo elapsed để tính deadline trong Tokio, đồng hồ hệ thống có thể bị chỉnh. Nên dùng loại mốc nào?§Instant§SystemTime§Duration đứng riêng làm mốc thời điểm bắt đầu§Một chuỗi giờ local§Instant phù hợp để đo thời gian trôi. Duration biểu diễn khoảng thời gian, không tự ghi thời điểm bắt đầu.
+-4§Mười task tạo đơn đều trả Ok nhưng repo chỉ có chín ID phân biệt. Quan sát nào đúng nếu mỗi lệnh phải tạo một ID riêng?§Invariant ID duy nhất bị vi phạm dù từng task đều báo Ok§Invariant vẫn đúng vì mọi task đã join thành công§Chắc chắn Tokio đã tự retry một lệnh§Có thể suy ra Mutex chưa từng được khóa§Kết quả từng task và trạng thái tổng hợp là hai bằng chứng riêng. Ok của từng task chưa đủ chứng minh ID khác nhau.
 `,
 String.raw`
 1§Thêm memo @2 :Text = "" vào schema cũ có hai field. Reader cũ đọc message mới và reader mới đọc message cũ thấy gì?§Reader cũ đọc được field cũ; reader mới thấy memo rỗng§Reader cũ từ chối vì kích thước khác; reader mới thấy lỗi thiếu field§Reader cũ thấy memo rỗng; reader mới không đọc được field cũ§Cả hai đều phải có schema mới để đọc message§Ordinal và kiểu cũ được giữ ổn định. Reader mới có default khi field thêm chưa có trong message.
 0§Phân biệt binary capnp, crate capnpc và crate capnp trong Rust. Phương án nào đúng?§Compiler schema, tích hợp codegen lúc build, thư viện đọc/ghi message§Thư viện Rust đọc message, compiler riêng cho C++, runtime Tokio§Compiler schema, thư viện HTTP, crate xử lý retry§Ba tên cùng chỉ capnp-rpc§Tài liệu phân biệt công cụ compile, build dependency bọc công cụ và runtime library đọc/ghi.
+-3§Một crate dùng build.rs để sinh bindings Rust từ schema bằng capnpc, rồi include! file đó. Trên máy build sạch thiếu binary capnp, lỗi sẽ xuất hiện ở đâu nếu không có bindings dựng sẵn?§Ở bước build script gọi schema compiler§Khi RPC client bắt đầu gửi request§Khi C++ đọc response đầu tiên§Khi rustfmt chạy trên file Cargo.lock§Codegen là một phần của build. Build script cần schema compiler để tạo file trước khi Rust dùng include!.
 `,
 String.raw`
 -8§RPC trả dữ liệu hợp lệ về cú pháp nhưng yêu cầu hủy đơn đã thanh toán. Thành phần nào quyết định chuyển trạng thái này có được phép?§Domain áp quy tắc trạng thái; adapter map lỗi thành phản hồi§Schema compiler quyết định từ ordinal của status§Generated reader quyết định từ byte length của payload§Client quyết định thay server dựa trên sách hướng dẫn§Adapter kiểm dữ liệu giao thức. Domain giữ invariant nghiệp vụ và app điều phối.
 0§ListOrders có hai đơn cùng created_at. Vì sao cursor chỉ chứa created_at có thể thiếu đơn ở trang kế tiếp?§Timestamp trùng không xác định một vị trí duy nhất; thêm id làm khóa phụ§Cursor phải chứa toàn bộ payload mới có thứ tự§Timestamp được tự đổi khi đọc lần hai§HashMap luôn đảo thứ tự khi tạo trang tiếp theo§Dùng thứ tự và cursor nhất quán như (created_at, id) để phân biệt các mục cùng thời điểm.
+-5§Unit test chạy qua mapper thành công, nhưng một RPC luôn trả sai payload vì handler gắn nhầm trường trong results builder. Kiểm thử nào phát hiện lỗi đó trực tiếp?§Gọi handler qua client stub và assert các field của phản hồi§Chỉ test chuyển đổi input DTO thành command§Chỉ assert use case trả Ok§Chỉ so fixture schema không chạy qua handler§Lỗi nằm ở đường đi từ handler tới phản hồi. Test phải quan sát payload mà client nhận được.
 `,
 String.raw`
 2§Deadline tổng 500 ms. Lần gọi đầu hết 350 ms, backoff kế tiếp 100 ms. Còn tối đa bao nhiêu cho lần gọi thứ hai, bỏ qua overhead?§50 ms§150 ms§400 ms§500 ms§Phải tính cả thời gian gọi và backoff vào budget tổng. 500 trừ 350 trừ 100 bằng 50 ms.
@@ -417,5 +426,6 @@ String.raw`
 String.raw`
 -8§Service đang shutdown và có một request đã vào xử lý. Trình tự nào khớp graceful shutdown có deadline?§Ngừng nhận mới, báo dừng hoặc drain, chờ trong giới hạn rồi xử lý task còn lại theo policy§Drop tài nguyên chung trước rồi mới báo worker§Tiếp tục nhận request vô hạn cho tới khi mọi worker tự thoát§Chờ task kết thúc vô hạn rồi mới đóng intake§Dừng intake kiểm soát công việc mới. Deadline giới hạn thời gian chờ phần đã nhận.
 0§Giới hạn tên 4 byte UTF-8. Với "éé" và "ééé", kết quả kiểm độ dài lần lượt là gì?§Chấp nhận, từ chối§Chấp nhận, chấp nhận§Từ chối, chấp nhận§Từ chối, từ chối§Mỗi é chiếm hai byte. Hai ký tự đúng giới hạn, ba ký tự vượt giới hạn.
+-6§Mã lỗi NOT_FOUND đã công khai. Một lỗi mới là ORDER_EXPIRED. Cách nào giữ hành vi của client cũ khi nâng phiên bản server?§Giữ nghĩa của NOT_FOUND, thêm ORDER_EXPIRED và quy định fallback cho client chưa nhận diện§Dùng NOT_FOUND cho cả hai ngay cả khi client hiểu là không có đơn§Đổi số của NOT_FOUND và cấp số cũ cho ORDER_EXPIRED§Dùng thông báo Debug của server làm mã lỗi§Client cũ có thể quyết định hành động dựa vào mã hiện có. Giữ mã và ngữ nghĩa cũ, quy định cách xử lý mã mới.
 `
 ];

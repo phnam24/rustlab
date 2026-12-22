@@ -42,6 +42,7 @@ const choiceGroups = originalChoiceGroups.map((original, group) => {
   }
   return [...fixed, ...extra];
 });
+const chapterGroups = choiceGroups.slice(0, 21);
 const unwindLines = text => text.replaceAll("⏎", "\n");
 const writtenGuides = ["ch4", "basics", "apps", "ch10", "tools", "ch15", "advanced", "week5", "week6", "week7"];
 const writtenGroups = writtenSections.map(([topic, scope, block], group) => block.trim().split("\n").map((line, item) => {
@@ -89,6 +90,7 @@ const stored = readState();
 const validExam = exam => exam && exam.items?.length === examLength && exam.items.every(item => byId.has(item.id));
 let active = validExam(stored?.active) ? stored.active : null;
 let history = Array.isArray(stored?.history) ? stored.history.filter(validExam) : [];
+let chapterSession = restoreChapter(stored?.chapterSession);
 let view = "home";
 let reviewExam;
 let reviewFilter = "all";
@@ -108,11 +110,25 @@ function updateStorageNotice() {
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ active, history }));
+    localStorage.setItem(storageKey, JSON.stringify({ active, history, chapterSession }));
   } catch {
     storageAvailable = false;
     updateStorageNotice();
   }
+}
+
+function restoreChapter(session) {
+  if (!Number.isInteger(session?.chapter)) return null;
+  const group = chapterGroups[session?.chapter];
+  if (!group || !Array.isArray(session.items) || !session.items.length || !Array.isArray(session.answers)) return null;
+  const { items, position, answers } = session;
+  if (!Number.isInteger(position) || position < 0 || position > items.length ||
+      answers.length < position || answers.length > Math.min(position + 1, items.length)) return null;
+  if (!items.every(item => byId.get(item?.id)?.guide === group[0].guide &&
+      byId.get(item.id).kind === "choice" && Array.isArray(item.order) &&
+      item.order.length === 4 && [0, 1, 2, 3].every(option => item.order.includes(option))) ||
+      !answers.every(answer => Number.isInteger(answer) && answer >= 0 && answer < 4)) return null;
+  return session;
 }
 
 function shuffle(values) {
@@ -218,7 +234,7 @@ function openSubmit() {
 
 function render(target, focus = true) {
   view = target;
-  const nav = target === "exam" ? "home" : target === "review" ? "history" : target;
+  const nav = target === "exam" ? "home" : target === "review" ? "history" : target === "chapter" ? "chapters" : target;
   for (const button of document.querySelectorAll("nav [data-view]")) {
     if (button.dataset.view === nav) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -226,6 +242,8 @@ function render(target, focus = true) {
   if (target === "home") renderHome();
   if (target === "exam") renderExam();
   if (target === "bank") renderBank();
+  if (target === "chapters") renderChapters();
+  if (target === "chapter") renderChapter();
   if (target === "history") renderHistory();
   if (target === "review") renderReview();
   if (focus) {
@@ -234,6 +252,108 @@ function render(target, focus = true) {
     heading?.setAttribute("tabindex", "-1");
     heading?.focus({ preventScroll: true });
   }
+}
+
+function renderChapters() {
+  const resume = chapterSession && chapterSession.position < chapterSession.items.length;
+  main.innerHTML = `<header class="page-heading"><h1>Luyện theo chương</h1>
+    <p>Chọn một chương Rust Book. Làm từng câu, xem lời giải ngay và ôn lại câu sai ở cuối lượt.</p></header>
+    ${resume ? `<div class="draft chapter-draft"><div><strong>${escape(chapterGroups[chapterSession.chapter][0].topic)}</strong>
+      <p>Đã trả lời ${chapterSession.answers.length}/${chapterSession.items.length} câu</p></div>
+      <button class="btn primary" data-view="chapter">Làm tiếp →</button></div>` : ""}
+    <div class="cards">${chapterGroups.map((group, index) => `<article class="exam-card">
+      <div class="card-top"><span class="chip">${group[0].scope}</span><span class="card-time">${group.length} câu</span></div>
+      <h2 class="chapter-card-title">${escape(group[0].topic)}</h2>
+      <button class="card-button" data-chapter="${index}" aria-label="Luyện ${group[0].scope}, ${escape(group[0].topic)}">Luyện chương <span aria-hidden="true">→</span></button>
+    </article>`).join("")}</div>`;
+}
+
+function startChapter(chapter, retryItems) {
+  const group = chapterGroups[chapter];
+  if (!group) return;
+  const ids = retryItems ?? group.map(question => question.id);
+  if (!ids.length) return;
+  chapterSession = {
+    chapter, position: 0, answers: [], retry: Boolean(retryItems),
+    items: shuffle(ids).map(id => ({ id, order: shuffle([0, 1, 2, 3]) })),
+  };
+  save();
+  render("chapter");
+}
+
+function chooseChapter(chapter) {
+  const unfinished = chapterSession && chapterSession.position < chapterSession.items.length;
+  if (unfinished && chapterSession.chapter === chapter) {
+    render("chapter");
+  } else if (unfinished && chapterSession.answers.length) {
+    confirmAction("Chuyển sang chương khác?", "Lượt luyện đang làm sẽ được thay bằng lượt ở chương mới.", "Chuyển chương", () => startChapter(chapter));
+  } else {
+    startChapter(chapter);
+  }
+}
+
+const chapterMistakes = session => session.items
+  .slice(0, session.answers.length)
+  .filter((_, index) => session.answers[index] !== 0)
+  .map(item => item.id);
+
+function renderChapter() {
+  if (!chapterSession) return render("chapters", false);
+  const { chapter, items, position, answers, retry } = chapterSession;
+  const { scope, topic } = chapterGroups[chapter][0];
+  const heading = `<header class="page-heading"><button class="text-button" data-view="chapters">← Chọn chương</button>
+    <h1>${escape(scope)} · ${escape(topic)}</h1></header>`;
+  if (position === items.length) {
+    const mistakes = chapterMistakes(chapterSession).length;
+    main.innerHTML = `${heading}<section class="question-panel chapter-panel">
+      <p class="chip">${retry ? "Lượt ôn câu sai" : "Hoàn tất lượt luyện"}</p>
+      <h2 id="chapter-result" tabindex="-1">${items.length - mistakes}/${items.length} câu đúng</h2>
+      <p>${mistakes ? `Bạn có ${mistakes} câu sai để làm lại.` : "Bạn đã trả lời đúng tất cả các câu trong lượt này."}</p>
+      <div class="chapter-actions">
+        ${mistakes ? '<button class="btn primary" data-action="chapter-retry">Làm lại câu sai →</button>' : ""}
+        <button class="btn secondary" data-action="chapter-restart">Luyện lại cả chương</button>
+        <button class="btn secondary" data-view="chapters">Chọn chương khác</button>
+      </div>
+    </section>`;
+    return;
+  }
+  const item = items[position];
+  const question = byId.get(item.id);
+  const selected = answers[position];
+  const finished = selected !== undefined;
+  main.innerHTML = `${heading}<section class="question-panel chapter-panel" aria-labelledby="chapter-question">
+    <div class="chapter-progress"><span class="chip">${retry ? "Ôn câu sai · " : ""}Câu ${position + 1}/${items.length}</span>
+      <progress aria-label="Số câu đã trả lời" value="${answers.length}" max="${items.length}"></progress></div>
+    <h2 id="chapter-question" tabindex="-1">${escape(question.prompt)}</h2>
+    <div class="choices">${item.order.map((option, index) => {
+      const result = !finished ? "" : option === 0 ? "correct" : option === selected ? "incorrect" : "";
+      return `<button type="button" class="choice chapter-choice ${result}" data-chapter-answer="${option}" ${finished ? "disabled" : ""}>
+        <span class="letter">${letters[index]}</span><span>${escape(question.options[option])}</span>
+        ${result ? `<span class="chapter-mark">${result === "correct" ? "Đáp án đúng" : "Bạn chọn"}</span>` : ""}
+      </button>`;
+    }).join("")}</div>
+    ${finished ? `<div class="answer-box chapter-feedback">
+      <h3 id="chapter-feedback" tabindex="-1">${selected === 0 ? "Chính xác" : "Chưa đúng"}</h3>
+      ${modelAnswer(question)}
+    </div><div class="chapter-actions"><button class="btn primary" data-action="chapter-next">${position + 1 === items.length ? "Xem kết quả" : "Câu tiếp theo →"}</button></div>` : ""}
+    </section>`;
+}
+
+function answerChapter(option) {
+  if (view !== "chapter" || !chapterSession || chapterSession.position >= chapterSession.items.length ||
+      chapterSession.answers.length !== chapterSession.position || ![0, 1, 2, 3].includes(option)) return;
+  chapterSession.answers.push(option);
+  save();
+  renderChapter();
+  main.querySelector("#chapter-feedback").focus();
+}
+
+function nextChapterQuestion() {
+  if (!chapterSession || chapterSession.position >= chapterSession.answers.length) return;
+  chapterSession.position++;
+  save();
+  renderChapter();
+  main.querySelector("#chapter-question, #chapter-result").focus();
 }
 
 function renderHome() {
@@ -465,11 +585,16 @@ function renderReviewItems() {
 document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
-  const { view: destination, start, go, review, action } = button.dataset;
+  const { view: destination, start, go, review, action, chapter, chapterAnswer } = button.dataset;
   if (destination) render(destination);
   else if (start != null) startExam(start);
   else if (go != null) goTo(Number(go));
   else if (review) showReview(history.find(exam => exam.id === review));
+  else if (chapter != null) chooseChapter(Number(chapter));
+  else if (chapterAnswer != null) answerChapter(Number(chapterAnswer));
+  else if (action === "chapter-next") nextChapterQuestion();
+  else if (action === "chapter-retry" && chapterSession) startChapter(chapterSession.chapter, chapterMistakes(chapterSession));
+  else if (action === "chapter-restart" && chapterSession) startChapter(chapterSession.chapter);
   else if (action === "resume" && checkTime()) render("exam");
   else if (action === "submit") openSubmit();
   else if (action === "more") {
@@ -520,7 +645,7 @@ main.addEventListener("change", event => {
 });
 
 if (active?.deadline <= Date.now()) finish(true, false);
-render("home", false);
+render(window.location.hash === "#luyen-chuong" ? "chapters" : "home", false);
 updateStorageNotice();
 window.setInterval(checkTime, 250);
 document.addEventListener("visibilitychange", checkTime);

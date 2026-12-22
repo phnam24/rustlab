@@ -60,6 +60,7 @@ main.container { margin-block: 28px 60px; min-height: 62vh; }
 .btn.secondary { background: var(--paper); border-color: var(--line); color: var(--ink); }
 .btn.secondary:hover:not(:disabled) { background: var(--mint); }
 .hero-link { color: #e7f0e4; text-decoration: none; font-size: .89rem; font-weight: 630; }
+button.hero-link { padding: 0; border: 0; background: none; }
 .hero-link:hover { text-decoration: underline; }
 .hero-link span { margin-left: 4px; }
 .code-art { justify-self: end; width: min(100%, 365px); color: #e4efe7; background: #102a23; border: 1px solid #5e8370; border-radius: 13px; box-shadow: 10px 14px 0 #0d271e50; font-family: Consolas, "Courier New", monospace; }
@@ -116,7 +117,7 @@ main.container { margin-block: 28px 60px; min-height: 62vh; }
 .flag-button[aria-pressed="true"] { background: #fff4d6; border-color: #dbc28c; color: #694809; }
 .choices { border: 0; padding: 0; margin: 0; display: grid; gap: 9px; min-inline-size: 0; }
 .choice { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 9px; padding: 11px; cursor: pointer; overflow-wrap: anywhere; }
-.choice:hover { background: #f9fbf7; }
+.choice:hover:not(:disabled) { background: #f9fbf7; }
 .choice:has(input:checked) { background: var(--mint); border-color: #82a689; }
 .choice input { accent-color: var(--green); width: 16px; height: 16px; margin: 0 2px 0 0; flex: 0 0 auto; }
 .letter { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; border-radius: 6px; background: var(--mint); color: var(--green); font: 700 .83rem Consolas, monospace; }
@@ -154,6 +155,21 @@ textarea { resize: vertical; margin-top: 5px; min-height: 140px; }
 .answer-details summary { cursor: pointer; color: var(--green); font-weight: 650; }
 .answer-box { background: #edf4ec; border-radius: 8px; padding: 13px; margin-top: 9px; }
 .answer-box p:last-child { margin-bottom: 0; }
+.chapter-card-title { font-size: 1.075rem; margin: 13px 0 12px; }
+.chapter-draft { margin: 0 0 16px; }
+.chapter-panel { max-width: 800px; }
+.chapter-progress, .chapter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.chapter-progress { justify-content: space-between; margin-bottom: 15px; }
+.chapter-progress progress { width: min(42%, 160px); height: 8px; accent-color: var(--green); }
+.chapter-actions { margin-top: 16px; }
+.chapter-choice { color: var(--ink); text-align: left; background: var(--paper); }
+.chapter-choice:disabled { opacity: 1; }
+.chapter-choice.correct { background: var(--mint); border-color: var(--green); }
+.chapter-choice.incorrect { background: #fae9e6; border-color: #a23925; }
+.chapter-mark { margin-left: auto; color: var(--green); font-size: .75rem; font-weight: 700; }
+.chapter-choice.incorrect .chapter-mark { color: #a23925; }
+.chapter-feedback h3 { margin: 0 0 8px; }
+.chapter-feedback h3:focus { outline: none; }
 .response { white-space: pre-wrap; }
 .correct-letter { display: block; margin: 0 0 4px; }
 pre { background: #142d25; border-radius: 8px; color: #eff8ec; padding: 14px; overflow-x: auto; font-size: .83rem; line-height: 1.55; }
@@ -248,13 +264,15 @@ dialog p { color: var(--muted); }
 [data-theme="dark"] .btn.primary { background: #31634c; }
 [data-theme="dark"] .btn.primary:hover:not(:disabled) { background: #367355; }
 [data-theme="dark"] .card-button:hover { color: var(--ink); }
-[data-theme="dark"] .choice:hover { background: #203328; }
+[data-theme="dark"] .choice:hover:not(:disabled) { background: #203328; }
 [data-theme="dark"] .choice:has(input:checked) { background: var(--mint); border-color: #73a988; }
 [data-theme="dark"] .number.done { background: #2d543d; color: #d8f3dd; border-color: #639573; }
 [data-theme="dark"] input[type="search"],
 [data-theme="dark"] select,
 [data-theme="dark"] textarea { background: #101a15; border-color: #486155; }
 [data-theme="dark"] .answer-box { background: #23392d; }
+[data-theme="dark"] .chapter-choice.incorrect { background: #402d2b; border-color: #bb766b; }
+[data-theme="dark"] .chapter-choice.incorrect .chapter-mark { color: #ffb2a6; }
 [data-theme="dark"] .status-good,
 [data-theme="dark"] .guide-content :not(pre) > code { color: var(--green); }
 [data-theme="dark"] #timer.urgent { color: #ffb2a6; }
@@ -270,6 +288,7 @@ dialog p { color: var(--muted); }
 @media (max-width: 800px) {
   .container, .bar { width: calc(100% - 36px); }
   .bar { gap: 14px; min-height: 64px; }
+  .site-header nav { flex-wrap: wrap; }
   .hero { min-height: 295px; padding: 29px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exam-layout { grid-template-columns: minmax(0, 1fr) 222px; gap: 10px; }
