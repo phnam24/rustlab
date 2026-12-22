@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kế hoạch ôn trắc nghiệm Rust · RustLab</title>
+  <meta name="theme-color" content="#fcfdf9">
+  <title>Học Rust bằng tiếng Việt · RustLab</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,17 +13,42 @@
     <div class="bar">
       <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">&gt;_</span><span>Rust<span class="brand-light">Lab</span></span></a>
       <a class="nav-item" href="index.html">← Về đề thi</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Chế độ tối" aria-pressed="false" hidden><span aria-hidden="true">☾</span></button>
     </div>
   </header>
   <main class="container guide">
     <header class="guide-intro">
       <p class="eyebrow"><span class="eyebrow-line"></span> RUST BOOK STABLE · EDITION 2024</p>
-      <h1>Kế hoạch ôn trắc nghiệm Rust</h1>
-      <p><strong>10 buổi · 13 giờ 50 phút · Mục tiêu 30/30.</strong> Học theo 21 chương và 7 phụ lục của Rust Book. Ôn thêm các khái niệm có thể ra đề từ lộ trình 8 tuần bằng tình huống ngắn và câu hỏi đọc mã.</p>
+      <h1>Học Rust bằng tiếng Việt</h1>
+      <p>Đọc từng chương theo ví dụ và xem Rust xử lý từng bước. Mỗi chương có một câu tự kiểm tra và phần tra nhanh. Lịch 10 buổi và kiến thức tuần 5–8 nằm trong cùng tài liệu. Các bài giải thích được biên soạn dựa trên <a href="https://doc.rust-lang.org/stable/book/">Rust Book stable</a>.</p>
     </header>
     <div class="guide-layout">
       <nav class="guide-toc" aria-label="Mục lục">
         <strong>Mục lục</strong>
+        <details class="chapter-menu">
+          <summary>Đến thẳng chương 1–21</summary>
+          <a href="#ch1">1 · Toolchain và Cargo</a>
+          <a href="#ch2">2 · Guessing Game</a>
+          <a href="#ch3">3 · Biến, kiểu, biểu thức và vòng lặp</a>
+          <a href="#ch4">4 · Move, Copy, borrow và slice</a>
+          <a href="#ch5">5 · Struct và phương thức</a>
+          <a href="#ch6">6 · Enum, Option và match</a>
+          <a href="#ch7">7 · Package, crate, module và visibility</a>
+          <a href="#ch8">8 · Vec, String và HashMap</a>
+          <a href="#ch9">9 · Lỗi có thể xử lý và panic</a>
+          <a href="#ch10">10 · Generics, traits và lifetimes</a>
+          <a href="#ch11">11 · Unit, integration và doctest</a>
+          <a href="#ch12">12 · Minigrep và phân tách I/O</a>
+          <a href="#ch13">13 · Closure và iterator</a>
+          <a href="#ch14">14 · Cargo nâng cao</a>
+          <a href="#ch15">15 · Smart pointers</a>
+          <a href="#ch16">16 · Thread, channel, Send và Sync</a>
+          <a href="#ch17">17 · Future, async, await và Stream</a>
+          <a href="#ch18">18 · Encapsulation, trait objects và state pattern</a>
+          <a href="#ch19">19 · Pattern, destructuring, guard</a>
+          <a href="#ch20">20 · Unsafe và các tính năng nâng cao</a>
+          <a href="#ch21">21 · Web server đa luồng</a>
+        </details>
         <a href="#plan">Kế hoạch 10 buổi</a>
         <a href="#read-code">Cách đọc câu hỏi</a>
         <a href="#basics">Chương 1–6 · Nền tảng</a>
@@ -69,8 +96,20 @@
 
         <section id="basics">
           <h2>Chương 1–6 · Nền tảng và ownership</h2>
-          <h3>1 · Toolchain và Cargo</h3>
-          <p><code>rustup</code> quản lý toolchain và component. <code>rustc</code> là compiler. Cargo quản lý package, dependency, build và test. <code>Cargo.toml</code> khai báo package, edition và dependency. <code>Cargo.lock</code> ghi các phiên bản đã resolve. <code>src/main.rs</code> là root binary theo quy ước và <code>src/lib.rs</code> là root library.</p>
+          <article class="book-chapter" aria-labelledby="ch1">
+            <h3 id="ch1">1 · Toolchain và Cargo</h3>
+            <p>Giả sử bạn vừa tải về một thư mục có <code>Cargo.toml</code> và muốn biết chương trình có chạy được không. <code>rustup</code> cài và chọn bộ công cụ. <code>rustc</code> biên dịch mã Rust. <code>Cargo</code> đọc manifest, giải phiên bản thư viện, gọi compiler và quản lý các đích như binary, library và test.</p>
+            <pre><code>cargo new demo
+cd demo
+cargo check
+cargo run -- Alice
+cargo test</code></pre>
+            <ol><li>Cargo tạo <code>demo/src/main.rs</code> cho chương trình chạy được. Hàm <code>main</code> là điểm bắt đầu.</li><li><code>check</code> kiểm tra mã và kiểu mà không tạo executable cuối cùng. <code>build</code> tạo executable. <code>run</code> build khi cần rồi chạy.</li><li><code>Alice</code> nằm sau <code>--</code> nên là đối số của chương trình. Tùy chọn <code>--release</code> đứng trước dấu phân cách nếu muốn Cargo chọn profile release.</li></ol>
+            <p><strong>Đọc cấu hình.</strong> <code>Cargo.toml</code> khai yêu cầu, ví dụ edition và dải phiên bản dependency. <code>Cargo.lock</code> ghi kết quả đã chọn. Khi gặp lỗi <code>E0382</code>, <code>rustc --explain E0382</code> mở giải thích cụ thể. <code>cargo fmt --check</code> kiểm định dạng và <code>cargo clippy</code> chạy lint.</p>
+            <details class="lesson-check"><summary>Thử trả lời: đã chạy cargo check thành công thì chương trình đã chạy chưa?</summary><p>Chưa. Kết quả đó xác nhận mã qua các kiểm tra của bước check. Dùng <code>cargo run</code> để chạy chương trình.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>rustup</code> quản lý toolchain và component. <code>rustc</code> là compiler. Cargo quản lý package, dependency, build và test. <code>Cargo.toml</code> khai báo package, edition và dependency. <code>Cargo.lock</code> ghi các phiên bản đã resolve. <code>src/main.rs</code> là root binary theo quy ước và <code>src/lib.rs</code> là root library.</p>
           <table>
             <thead><tr><th>Lệnh</th><th>Điều cần phân biệt</th></tr></thead>
             <tbody>
@@ -80,23 +119,78 @@
               <tr><td><code>cargo build --release</code></td><td>Chọn profile release, mặc định tối ưu. <code>cargo check --release</code> vẫn là bước check.</td></tr>
             </tbody>
           </table>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch01-03-hello-cargo.html">Rust Book · Hello, Cargo!</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch01-03-hello-cargo.html">Rust Book · Hello, Cargo!</a></p>
+          </article>
 
-          <h3>2 · Guessing Game</h3>
-          <p>Đọc trò đoán số theo các kiểu trung gian. <code>String::new()</code> tạo buffer. <code>read_line(&amp;mut guess)</code> nối dữ liệu và trả <code>io::Result&lt;usize&gt;</code>, số đếm theo byte. <code>Ok(0)</code> báo EOF. <code>trim()</code> trả <code>&amp;str</code> đã bỏ khoảng trắng ở hai đầu. <code>parse::&lt;u32&gt;()</code> trả <code>Result&lt;u32, _&gt;</code>. Một binding <code>let guess</code> mới có thể shadow chuỗi thành số. <code>cmp(&amp;secret)</code> cho <code>Ordering::{Less, Equal, Greater}</code>. Khi tái dùng buffer giữa nhiều lượt, <code>clear()</code> loại input cũ.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch02-00-guessing-game-tutorial.html">Rust Book · Guessing Game</a></p>
+          <article class="book-chapter" aria-labelledby="ch2">
+            <h3 id="ch2">2 · Guessing Game</h3>
+            <p>Trò đoán số là một chuỗi chuyển kiểu. Bàn phím cho bạn văn bản, còn phép so sánh cần hai số. Hãy theo dõi mỗi biến đang chứa kiểu gì và nhánh nào có thể thất bại.</p>
+            <pre><code class="rust-sample">use std::cmp::Ordering;
 
-          <h3>3 · Biến, kiểu, biểu thức và vòng lặp</h3>
-          <ul>
+let mut line = String::new();
+line.push_str("  17\n");
+let guess = line.trim().parse::&lt;u32&gt;();
+match guess {
+    Ok(n) =&gt; match n.cmp(&amp;20) {
+        Ordering::Less =&gt; println!("thấp"),
+        Ordering::Equal =&gt; println!("đúng"),
+        Ordering::Greater =&gt; println!("cao"),
+    },
+    Err(_) =&gt; println!("số không hợp lệ"),
+}</code></pre>
+            <ol><li><code>line</code> sở hữu một <code>String</code> có khoảng trắng và newline. <code>trim()</code> mượn phần còn lại dưới dạng <code>&amp;str</code>.</li><li><code>parse()</code> dùng kiểu đích <code>u32</code> cho ra <code>Ok(17)</code>. Với <code>"mười bảy"</code> hoặc <code>"-1"</code> nó trả <code>Err(...)</code>.</li><li><code>17.cmp(&amp;20)</code> cho <code>Less</code>. Chỉ nhánh đó chạy, nên stdout là <code>thấp</code>.</li></ol>
+            <p>Trong chương trình nhập thật, <code>read_line(&amp;mut line)</code> bổ sung vào buffer rồi trả <code>Result&lt;usize, io::Error&gt;</code>. <code>Ok(0)</code> cho biết EOF. Khi đọc nhiều lượt vào cùng buffer, cần <code>clear()</code> giữa các lượt. <code>continue</code> chuyển sang lượt kế tiếp; <code>break</code> kết thúc vòng.</p>
+            <details class="lesson-check"><summary>Nếu bỏ trim() trong ví dụ, nhánh nào chạy?</summary><p><code>Err</code>. Parser số nguyên gặp khoảng trắng và newline dư.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Đọc trò đoán số theo các kiểu trung gian. <code>String::new()</code> tạo buffer. <code>read_line(&amp;mut guess)</code> nối dữ liệu và trả <code>io::Result&lt;usize&gt;</code>, số đếm theo byte. <code>Ok(0)</code> báo EOF. <code>trim()</code> trả <code>&amp;str</code> đã bỏ khoảng trắng ở hai đầu. <code>parse::&lt;u32&gt;()</code> trả <code>Result&lt;u32, _&gt;</code>. Một binding <code>let guess</code> mới có thể shadow chuỗi thành số. <code>cmp(&amp;secret)</code> cho <code>Ordering::{Less, Equal, Greater}</code>. Khi tái dùng buffer giữa nhiều lượt, <code>clear()</code> loại input cũ.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch02-00-guessing-game-tutorial.html">Rust Book · Guessing Game</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch3">
+            <h3 id="ch3">3 · Biến, kiểu, biểu thức và vòng lặp</h3>
+            <p>Trong Rust, một block có thể tạo ra giá trị. Đây là lý do một dấu chấm phẩy ở cuối dòng có thể đổi cả kiểu trả về. Shadowing tạo binding mới từ một giá trị đã có. Dùng <code>mut</code> khi cần cập nhật chính binding đó với giá trị cùng kiểu.</p>
+            <pre><code class="rust-sample">let data = "8";
+let data: i32 = data.parse().unwrap();
+
+let bonus = if data &gt; 5 { 2 } else { 0 };
+let total = { let extra = bonus + 1; data + extra };
+let unit = { total + 1; };
+println!("{total} {unit:?}");
+let first_double = loop { break total * 2; };
+println!("{first_double}");</code></pre>
+            <ol><li>Hai lần <code>let data</code> tạo hai binding. Binding thứ hai là số <code>8</code>.</li><li>Cả hai nhánh <code>if</code> sinh số nguyên. Nhánh điều kiện đúng cho <code>bonus = 2</code>.</li><li>Block <code>total</code> trả <code>11</code>. Block <code>unit</code> kết thúc bằng statement nên trả <code>()</code>. <code>loop</code> nhận giá trị từ <code>break</code> là <code>22</code>.</li></ol>
+            <p><strong>Kiểu và phạm vi.</strong> <code>i32</code> có dấu, <code>u32</code> không dấu. <code>usize</code> thường là kiểu chỉ số. Chia <code>-7 / 3</code> bằng <code>-2</code>. Điều kiện <code>if</code> cần <code>bool</code>. Với array <code>[10, 20, 30]</code>, <code>arr[1]</code> là <code>20</code>; tuple dùng <code>t.1</code>. Với số nguyên có khả năng tràn, <code>checked_add</code>, <code>wrapping_add</code> và <code>saturating_add</code> diễn đạt ba chính sách khác nhau ngay trong mã.</p>
+            <details class="lesson-check"><summary>Đổi data + extra thành data + extra; thì chuyện gì xảy ra?</summary><p><code>total</code> thành <code>()</code>. Các phép cộng, nhân và định dạng <code>{total}</code> phía sau cần sửa cho phù hợp.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <ul>
             <li><code>let</code> tạo binding mặc định immutable. <code>mut</code> cho gán lại với cùng kiểu. Shadowing bằng <code>let</code> tạo binding mới và có thể đổi kiểu. <code>const</code> yêu cầu khai kiểu và biểu thức hằng hợp lệ.</li>
             <li><code>u32</code> không dấu, <code>i32</code> có dấu, <code>usize</code> theo kiến trúc và thường dùng làm chỉ số. Chia số nguyên làm tròn về 0, nên <code>-7 / 3 == -2</code>. Với phép cộng số nguyên bị tràn lúc chạy, mặc định profile dev kiểm tra và panic, release wrap khi tắt overflow checks. <code>checked_add</code> trả <code>None</code> khi tràn, <code>wrapping_add</code> wrap theo độ rộng kiểu, <code>saturating_add</code> chặn tại biên.</li>
             <li><code>bool</code> dùng cho điều kiện. <code>char</code> là một Unicode scalar. Tuple đọc bằng <code>p.0</code>, array <code>[T; N]</code> có độ dài thuộc về kiểu. <code>[0u8; 4]</code> có bốn phần tử. <code>()</code> là unit.</li>
             <li>Biểu thức cuối của block không có <code>;</code> trở thành giá trị trả về. <code>{ 5; }</code> có kiểu <code>()</code>. Hai nhánh <code>if</code> dùng như biểu thức phải có kiểu tương thích. <code>loop</code> nhận giá trị từ <code>break x</code>. <code>for</code> và <code>while</code> dùng <code>break</code> không kèm giá trị. <code>1..4</code> duyệt 1–3, <code>1..=4</code> gồm cả 4. <code>continue</code> bỏ phần còn lại của lần lặp hiện tại.</li>
           </ul>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch03-00-common-programming-concepts.html">Rust Book · Common Programming Concepts</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch03-00-common-programming-concepts.html">Rust Book · Common Programming Concepts</a></p>
+          </article>
 
-          <h3>4 · Move, Copy, borrow và slice</h3>
-          <p>Ownership quyết định ai chịu trách nhiệm giải phóng giá trị. Biến cục bộ giữ <code>String</code> hoặc <code>Vec</code> có thể hình dung như một handle gồm con trỏ, độ dài và sức chứa. Buffer được cấp trên heap khi cần. Khi kiểu sở hữu non-<code>Copy</code> được truyền theo giá trị, binding cũ mất quyền sử dụng phần đã move. <code>u32</code>, shared reference và tuple có mọi phần tử <code>Copy</code> có thể copy ngầm. <code>String::clone()</code> sao chép dữ liệu chuỗi. <code>Rc::clone()</code> tạo thêm handle cho cùng allocation.</p>
+          <article class="book-chapter" aria-labelledby="ch4">
+            <h3 id="ch4">4 · Move, Copy, borrow và slice</h3>
+            <p>Hãy xem một <code>String</code> như một giá trị quản lý buffer. Compiler theo dõi binding nào chịu trách nhiệm giải phóng buffer. Phép gán từ <code>String</code> thường chuyển quyền đó. Số nguyên <code>Copy</code> giữ được cả hai binding sau khi gán.</p>
+            <pre><code class="rust-sample">let a = String::from("mèo");
+let mut b = a;               // b nhận quyền sở hữu
+let first = &amp;b[..1];         // mượn vùng chứa "m"
+println!("{first}");         // dùng first lần cuối
+b.push('!');                  // mượn mutable được ở đây
+println!("{} {}", b, b.len());</code></pre>
+            <ol><li>Sau <code>let mut b = a</code>, dùng <code>a</code> lần nữa sẽ bị E0382. Nếu cần cả hai sở hữu dữ liệu, gọi <code>a.clone()</code> trước khi move.</li><li><code>first</code> là <code>&amp;str</code> nhìn vào buffer. Shared borrow có thể kết thúc sau lần dùng cuối. Di chuyển <code>println!("{first}")</code> xuống dưới <code>push</code> làm hai borrow chồng nhau và compiler từ chối.</li><li><code>b.len()</code> đếm byte. <code>m</code> và <code>o</code> mỗi ký tự một byte, <code>è</code> hai byte, <code>!</code> thêm một byte. Dòng hai là <code>mèo! 5</code>.</li></ol>
+            <p><strong>Chọn tham số.</strong> <code>f(String)</code> nhận ownership. <code>f(&amp;str)</code> đọc một lát cắt UTF-8, từ literal hoặc từ <code>String</code>. <code>f(&amp;mut String)</code> nhận borrow độc quyền để sửa. <code>f(&amp;[T])</code> đọc nhiều phần tử của array hoặc Vec mà caller vẫn sở hữu.</p>
+            <details class="lesson-check"><summary>Thay &amp;b[..1] bằng &amp;b[..2] thì kết quả là gì?</summary><p>Mã biên dịch. Khi chạy, byte offset 2 nằm giữa hai byte của <code>è</code> nên thao tác slice panic. <code>b.get(..2)</code> trả <code>None</code> cho cùng khoảng.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Ownership quyết định ai chịu trách nhiệm giải phóng giá trị. Biến cục bộ giữ <code>String</code> hoặc <code>Vec</code> có thể hình dung như một handle gồm con trỏ, độ dài và sức chứa. Buffer được cấp trên heap khi cần. Khi kiểu sở hữu non-<code>Copy</code> được truyền theo giá trị, binding cũ mất quyền sử dụng phần đã move. <code>u32</code>, shared reference và tuple có mọi phần tử <code>Copy</code> có thể copy ngầm. <code>String::clone()</code> sao chép dữ liệu chuỗi. <code>Rc::clone()</code> tạo thêm handle cho cùng allocation.</p>
           <p>Có thể có nhiều <code>&amp;T</code> dùng đồng thời, hoặc một <code>&amp;mut T</code> truy cập độc quyền cùng vùng dữ liệu. Borrow có thể hết ở lần dùng cuối. Ví dụ, nếu vẫn dùng tham chiếu vào <code>Vec</code> sau <code>push</code>, compiler từ chối vì <code>push</code> cần borrow mutable và có thể dời buffer. Dùng <code>split_at_mut</code> để mượn hai vùng không chồng lấn. Hàm chỉ đọc chuỗi thường nhận <code>&amp;str</code>, có thể nhận literal hoặc mượn từ <code>String</code>.</p>
           <pre><code>let mut s = String::from("éa");
 let pre = &amp;s[..2];
@@ -105,27 +199,105 @@ s.push('!');              // lần dùng cuối của pre đã qua
 println!("{}", s.len());  // 4 byte</code></pre>
           <p><strong>Bẫy.</strong> <code>&amp;s[..1]</code> trên chuỗi bắt đầu bằng <code>é</code> sẽ panic do sai biên UTF-8. <code>.chars().count()</code> đếm scalar. Số ký tự hiển thị có thể khác số scalar. Một reference trả về phải mượn dữ liệu còn sống, ví dụ một input. Trả <code>String</code> để chuyển ownership của dữ liệu mới dựng.</p>
           <p><strong>Theo dõi chữ ký.</strong> <code>fn f(s: String)</code> lấy ownership. <code>fn f(s: &amp;str)</code> mượn text. <code>fn f(s: &amp;mut String)</code> có thể sửa buffer. <code>fn f(s: &amp;[i32])</code> nhận lát cắt từ array hoặc Vec. Khi dùng range, <code>xs.get(a..b)</code> biểu diễn trường hợp sai biên bằng <code>None</code>.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html">Rust Book · Understanding Ownership</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html">Rust Book · Understanding Ownership</a></p>
+          </article>
 
-          <h3>5 · Struct và phương thức</h3>
-          <p>Struct có dạng field có tên, tuple fields hoặc unit-like. <code>OrderId(u64)</code> và <code>UserId(u64)</code> là hai kiểu riêng. <code>Order { id }</code> viết gọn cho <code>Order { id: id }</code>. Với <code>Order { status, ..old }</code>, xét từng field thật sự được lấy từ <code>old</code>. Field <code>Copy</code> được copy, field sở hữu non-<code>Copy</code> bị move. Field còn lại có thể vẫn dùng riêng, tùy điều kiện của kiểu, dù toàn bộ <code>old</code> đã bị move một phần. Method <code>&amp;self</code> mượn, <code>&amp;mut self</code> cấp quyền sửa, <code>self</code> nhận theo giá trị. <code>Order::new(...)</code> là associated function nếu không có receiver. <code>{:?}</code> dùng <code>Debug</code>, còn <code>{}</code> dùng <code>Display</code>.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch05-00-structs.html">Rust Book · Using Structs</a></p>
+          <article class="book-chapter" aria-labelledby="ch5">
+            <h3 id="ch5">5 · Struct và phương thức</h3>
+            <p>Struct nhóm dữ liệu cùng thuộc một đối tượng. Đặt thao tác cập nhật trong method giúp bạn nhìn chữ ký là biết quyền truy cập được yêu cầu. Các field private cho phép module giữ invariant, chẳng hạn bộ đếm chỉ tăng qua method được cung cấp.</p>
+            <pre><code class="rust-sample">struct Cart { owner: String, count: u32 }
 
-          <h3 id="ch6">6 · Enum, Option và match</h3>
-          <p>Enum định nghĩa các variant có thể mang payload riêng. <code>Option&lt;T&gt;</code> là <code>Some(T)</code> hoặc <code>None</code>. <code>match</code> chọn nhánh đầu khớp và phải bao phủ các khả năng. <code>if let</code> chọn một pattern, có thể kèm <code>else</code>. Với <code>let Some(x) = opt else { return; };</code>, nhánh <code>else</code> phải rời luồng bình thường, ví dụ <code>return</code> hoặc <code>break</code> hợp lệ. <code>map</code> trên <code>None</code> giữ <code>None</code>. Kiểu <code>Draft</code>, <code>Paid { payment_id }</code> và <code>Cancelled { reason }</code> tránh trường dữ liệu không có ý nghĩa ở một trạng thái.</p>
+impl Cart {
+    fn new(owner: String) -&gt; Self { Self { owner, count: 0 } }
+    fn add(&amp;mut self) { self.count += 1; }
+    fn count(&amp;self) -&gt; u32 { self.count }
+    fn into_owner(self) -&gt; String { self.owner }
+}
+
+let mut cart = Cart::new(String::from("An"));
+cart.add();
+println!("{}", cart.count());
+let owner = cart.into_owner();
+println!("{owner}");</code></pre>
+            <p><code>Cart::new</code> gọi qua tên kiểu. <code>add</code> mượn mutable, <code>count</code> mượn shared, và <code>into_owner</code> nhận object theo giá trị rồi trả về field sở hữu. Chương trình in <code>1</code> và <code>An</code>. Sau <code>into_owner()</code>, lần gọi <code>cart.count()</code> nữa sẽ cho lỗi move.</p>
+            <details class="lesson-check"><summary>Khi dùng Cart { count: 9, ..old }, old.owner đi đâu?</summary><p>Field <code>owner: String</code> của <code>old</code> bị move sang struct mới. Field <code>count</code> của <code>old</code> vẫn tồn tại và có thể đọc riêng trong ví dụ này. Cả giá trị <code>old</code> đã bị move một phần.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Struct có dạng field có tên, tuple fields hoặc unit-like. <code>OrderId(u64)</code> và <code>UserId(u64)</code> là hai kiểu riêng. <code>Order { id }</code> viết gọn cho <code>Order { id: id }</code>. Với <code>Order { status, ..old }</code>, xét từng field thật sự được lấy từ <code>old</code>. Field <code>Copy</code> được copy, field sở hữu non-<code>Copy</code> bị move. Field còn lại có thể vẫn dùng riêng, tùy điều kiện của kiểu, dù toàn bộ <code>old</code> đã bị move một phần. Method <code>&amp;self</code> mượn, <code>&amp;mut self</code> cấp quyền sửa, <code>self</code> nhận theo giá trị. <code>Order::new(...)</code> là associated function nếu không có receiver. <code>{:?}</code> dùng <code>Debug</code>, còn <code>{}</code> dùng <code>Display</code>.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch05-00-structs.html">Rust Book · Using Structs</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch6">
+            <h3 id="ch6">6 · Enum, Option và match</h3>
+            <p>Enum hữu ích khi một giá trị chỉ ở một trong vài trạng thái, mỗi trạng thái có dữ liệu riêng. Ví dụ giỏ hàng đang mở có thể rỗng, đã thanh toán có mã giao dịch, đã hủy có lý do. <code>Option&lt;T&gt;</code> áp dụng cùng ý tưởng cho có hoặc thiếu một giá trị.</p>
+            <pre><code class="rust-sample">let note = Some(String::from("giao sáng"));
+let count = match note.as_ref() {
+    Some(text) =&gt; text.chars().count(),
+    None =&gt; 0,
+};
+println!("{count}");
+if let Some(text) = note {
+    println!("{text}");
+}</code></pre>
+            <p>Lần match đầu dùng <code>as_ref()</code> để đổi thành <code>Option&lt;&amp;String&gt;</code>, nên <code>note</code> vẫn còn. Sau đó <code>if let</code> dùng <code>note</code> theo giá trị và chuyển payload <code>String</code> vào <code>text</code>. Hai dòng in lần lượt <code>9</code> và <code>giao sáng</code>.</p>
+            <p><code>match</code> phải bao phủ các trường hợp. Dùng <code>if let</code> nếu chỉ quan tâm một mẫu. Dùng <code>let Some(x) = input else { return; };</code> để kết thúc sớm trường hợp thiếu rồi tiếp tục với <code>x</code> trong phần còn lại của hàm.</p>
+            <details class="lesson-check"><summary>Thay note.as_ref() bằng note trong match đầu sẽ gây gì?</summary><p>Nhánh <code>Some(text)</code> lấy <code>String</code> ra theo giá trị. <code>note</code> bị move một phần và lần dùng tiếp theo bị từ chối.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Enum định nghĩa các variant có thể mang payload riêng. <code>Option&lt;T&gt;</code> là <code>Some(T)</code> hoặc <code>None</code>. <code>match</code> chọn nhánh đầu khớp và phải bao phủ các khả năng. <code>if let</code> chọn một pattern, có thể kèm <code>else</code>. Với <code>let Some(x) = opt else { return; };</code>, nhánh <code>else</code> phải rời luồng bình thường, ví dụ <code>return</code> hoặc <code>break</code> hợp lệ. <code>map</code> trên <code>None</code> giữ <code>None</code>. Kiểu <code>Draft</code>, <code>Paid { payment_id }</code> và <code>Cancelled { reason }</code> tránh trường dữ liệu không có ý nghĩa ở một trạng thái.</p>
           <p><strong>Bẫy ownership.</strong> <code>if let Some(name) = opt</code> có thể move payload <code>String</code>. <code>if let Some(name) = opt.as_ref()</code> chỉ mượn, với <code>name: &amp;String</code>. Sau đó <code>opt</code> còn dùng được.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch06-00-enums.html">Rust Book · Enums and Pattern Matching</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch06-00-enums.html">Rust Book · Enums and Pattern Matching</a></p>
+          </article>
+
         </section>
 
         <section id="apps">
           <h2>Chương 7–11 · Cấu trúc và kiểm thử ứng dụng</h2>
-          <h3>7 · Package, crate, module và visibility</h3>
-          <p>Crate là đơn vị biên dịch. Một package có tối đa một library crate và có thể có nhiều binary crate. Trong package có cả lib và bin, <code>crate::</code> trong binary chỉ root của binary đó. Binary dùng public API của lib qua tên library crate. <code>mod orders;</code> khai báo module có source riêng. <code>use</code> đưa tên vào scope, <code>as</code> đặt bí danh, <code>pub use</code> re-export. <code>super::</code> bắt đầu từ cha và <code>self::</code> từ module hiện tại.</p>
+          <article class="book-chapter" aria-labelledby="ch7">
+            <h3 id="ch7">7 · Package, crate, module và visibility</h3>
+            <p>Khi dự án có nhiều tệp, tách ba khái niệm. <strong>Package</strong> là đơn vị Cargo có manifest. <strong>Crate</strong> là đơn vị compiler biên dịch; một package có thể có một library crate và nhiều binary crate. <strong>Module</strong> là một nhánh namespace bên trong crate.</p>
+            <pre><code class="rust-sample">mod fare {
+    mod rules {
+        pub(super) fn base() -&gt; u32 { 15 }
+    }
+    pub fn total() -&gt; u32 { rules::base() + 3 }
+}
+use fare::total as ticket_price;
+println!("{}", ticket_price());</code></pre>
+            <p><code>mod fare</code> tạo nhánh module. <code>rules</code> là chi tiết nội bộ của <code>fare</code>. <code>pub(super)</code> cho module cha gọi <code>base</code>. Root gọi API <code>fare::total</code> qua bí danh và in <code>18</code>. Nếu chuyển thân module sang file khác, dùng <code>mod fare;</code> ở root và đặt mã ở <code>src/fare.rs</code> hoặc <code>src/fare/mod.rs</code>.</p>
+            <p><strong>Đọc đường dẫn.</strong> <code>crate::</code> bắt đầu tại root crate hiện tại, <code>super::</code> đi về module cha, <code>self::</code> bắt đầu từ module hiện tại. Trong package có cả lib và bin, <code>crate::</code> ở bin là root của bin. Để truy cập library, dùng tên crate của library và API của nó. <code>pub use</code> có thể cung cấp một đường dẫn public thuận tiện hơn cho API.</p>
+            <details class="lesson-check"><summary>Nếu bỏ pub(super) trước base, total có gọi được không?</summary><p>Không. <code>fare</code> là module cha của <code>rules</code>. Hàm private trong <code>rules</code> cho chính module đó và các hậu duệ dùng.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Crate là đơn vị biên dịch. Một package có tối đa một library crate và có thể có nhiều binary crate. Trong package có cả lib và bin, <code>crate::</code> trong binary chỉ root của binary đó. Binary dùng public API của lib qua tên library crate. <code>mod orders;</code> khai báo module có source riêng. <code>use</code> đưa tên vào scope, <code>as</code> đặt bí danh, <code>pub use</code> re-export. <code>super::</code> bắt đầu từ cha và <code>self::</code> từ module hiện tại.</p>
           <p>Private item dùng được từ module khai báo và hậu duệ theo quy tắc visibility. <code>pub(crate)</code> mở trong phạm vi crate. Kiểm tra visibility của item và đường dẫn tới nó. Struct <code>pub</code> vẫn có field private, còn variant của enum public mặc định công khai theo enum.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">Rust Book · Packages, Crates, and Modules</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">Rust Book · Packages, Crates, and Modules</a></p>
+          </article>
 
-          <h3>8 · Vec, String và HashMap</h3>
-          <table>
+          <article class="book-chapter" aria-labelledby="ch8">
+            <h3 id="ch8">8 · Vec, String và HashMap</h3>
+            <p>Chọn <code>Vec</code> khi cần một dãy có thể tăng kích thước, <code>String</code> khi cần văn bản UTF-8 sở hữu, và <code>HashMap</code> khi cần tìm theo khóa. Mỗi API có thể mượn, lấy ra, hoặc thay đổi dữ liệu. Kiểu trả về cho biết cách xử lý ca thiếu.</p>
+            <pre><code class="rust-sample">use std::collections::HashMap;
+
+let mut points = vec![10, 20];
+println!("{:?}", points.get(8)); // None
+println!("{:?}", points.pop());  // Some(20)
+
+let mut counts = HashMap::new();
+for word in ["cam", "táo", "cam"] {
+    *counts.entry(word).or_insert(0) += 1;
+}
+println!("{:?}", counts.get("cam")); // Some(2)</code></pre>
+            <p><code>get</code> của Vec trả <code>Option&lt;&amp;T&gt;</code>, vì phần tử vẫn ở trong collection. <code>pop</code> trả <code>Option&lt;T&gt;</code>, vì nó chuyển phần tử ra ngoài. <code>entry(...).or_insert(0)</code> trả <code>&amp;mut</code> đến value hiện có hoặc value vừa chèn. Dấu <code>*</code> truy cập value để cộng.</p>
+            <p><strong>Ca biên thường gặp.</strong> <code>points[8]</code> panic khi vượt biên. Duyệt <code>HashMap</code> có thứ tự không được bảo đảm. Dùng <code>BTreeMap</code> khi cần thứ tự theo khóa. Với văn bản, <code>text.bytes()</code> cho byte và <code>text.chars()</code> cho Unicode scalar; hai iterator có thể đếm ra kết quả khác nhau.</p>
+            <details class="lesson-check"><summary>counts.insert("cam", 8) trả gì sau ví dụ?</summary><p><code>Some(2)</code>. Value cũ được trả ra, còn truy vấn kế tiếp thấy value mới <code>8</code>.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <table>
             <thead><tr><th>Kiểu</th><th>Điểm cần nhớ</th><th>Bẫy</th></tr></thead>
             <tbody>
               <tr><td><code>Vec&lt;T&gt;</code></td><td><code>get(i)</code> trả <code>Option&lt;&amp;T&gt;</code>. <code>pop()</code> trả <code>Option&lt;T&gt;</code>.</td><td><code>v[i]</code> panic khi vượt biên. <code>capacity()</code> khác <code>len()</code>.</td></tr>
@@ -134,16 +306,56 @@ println!("{}", s.len());  // 4 byte</code></pre>
             </tbody>
           </table>
           <p><strong>Kiểu tham chiếu.</strong> Với <code>Vec</code>, <code>get_mut</code> trả <code>Option&lt;&amp;mut T&gt;</code>. Với <code>HashMap</code>, <code>get</code> cũng mượn value. Với <code>String</code>, <code>get(a..b)</code> trả <code>Option&lt;&amp;str&gt;</code> và kiểm ranh giới UTF-8. Dùng <code>entry</code> cho cập nhật giá trị theo khóa, <code>get</code> khi chỉ đọc.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html">Rust Book · Common Collections</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html">Rust Book · Common Collections</a></p>
+          </article>
 
-          <h3>9 · Lỗi có thể xử lý và panic</h3>
-          <p><code>Result&lt;T, E&gt;</code> giữ giá trị thành công hoặc nguyên nhân thất bại. Trong hàm trả <code>Result</code>, <code>op()?</code> tách <code>Ok(v)</code> thành <code>v</code> hoặc trả sớm <code>Err</code> với phép chuyển lỗi phù hợp qua <code>From</code>. Trong hàm trả <code>Option</code>, <code>opt?</code> trả sớm <code>None</code>. Muốn dùng <code>?</code> với <code>Option</code> trong hàm trả <code>Result</code>, trước hết dùng <code>ok_or</code> hoặc <code>ok_or_else</code> để gắn lỗi. <code>unwrap</code> và <code>expect</code> panic khi gặp nhánh thiếu giá trị. <code>expect</code> gắn thông điệp cho tình huống đó.</p>
+          <article class="book-chapter" aria-labelledby="ch9">
+            <h3 id="ch9">9 · Lỗi có thể xử lý và panic</h3>
+            <p>Khi thao tác có thể thất bại bình thường, định nghĩa đường thành công và đường lỗi bằng <code>Result</code>. Dùng <code>Option</code> khi chỉ cần biết có hay thiếu. Khi gặp <code>?</code>, hãy kiểm tra kiểu của biểu thức bên trái và kiểu mà hàm ngoài trả về.</p>
+            <pre><code class="rust-sample">fn plus_one(s: &amp;str) -&gt; Result&lt;u32, &amp;'static str&gt; {
+    let n = s.parse::&lt;u32&gt;().map_err(|_| "không phải số")?;
+    n.checked_add(1).ok_or("tràn")
+}
+
+println!("{:?}", plus_one("4"));
+println!("{:?}", plus_one("x"));
+println!("{:?}", plus_one("4294967295"));</code></pre>
+            <ol><li><code>"4"</code> parse thành <code>Ok(4)</code>. <code>?</code> lấy <code>4</code>, cộng thành <code>Some(5)</code>, rồi <code>ok_or</code> đổi thành <code>Ok(5)</code>.</li><li><code>"x"</code> parse lỗi. <code>map_err</code> đổi thông điệp và <code>?</code> trả sớm <code>Err("không phải số")</code>.</li><li>Giá trị cuối là <code>u32::MAX</code>. Cộng có kiểm tra cho <code>None</code>, rồi <code>ok_or</code> đổi thành <code>Err("tràn")</code>.</li></ol>
+            <p><strong>Chọn chính sách lỗi.</strong> <code>unwrap</code> và <code>expect</code> panic ở nhánh lỗi. <code>unwrap_or</code> dùng fallback đã tính, còn <code>unwrap_or_else</code> gọi closure khi cần. Khi <code>?</code> truyền <code>Result</code> với kiểu lỗi khác, phép chuyển đổi <code>From</code> phù hợp có thể được áp dụng. <code>thiserror</code> hỗ trợ khai báo lỗi typed và phép chuyển đổi bằng derive.</p>
+            <details class="lesson-check"><summary>Vì sao không dùng checked_add(1)? ngay trong hàm trả Result?</summary><p><code>checked_add</code> trả <code>Option</code>. <code>ok_or</code> thêm lý do cho <code>None</code> để hàm có thể trả <code>Err</code> theo hợp đồng.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>Result&lt;T, E&gt;</code> giữ giá trị thành công hoặc nguyên nhân thất bại. Trong hàm trả <code>Result</code>, <code>op()?</code> tách <code>Ok(v)</code> thành <code>v</code> hoặc trả sớm <code>Err</code> với phép chuyển lỗi phù hợp qua <code>From</code>. Trong hàm trả <code>Option</code>, <code>opt?</code> trả sớm <code>None</code>. Muốn dùng <code>?</code> với <code>Option</code> trong hàm trả <code>Result</code>, trước hết dùng <code>ok_or</code> hoặc <code>ok_or_else</code> để gắn lỗi. <code>unwrap</code> và <code>expect</code> panic khi gặp nhánh thiếu giá trị. <code>expect</code> gắn thông điệp cho tình huống đó.</p>
           <p><code>map</code> đổi giá trị <code>Ok</code>. <code>map_err</code> đổi <code>Err</code>. <code>and_then</code> nối một bước cũng trả <code>Result</code> mà vẫn giữ một lớp <code>Result</code>. <code>unwrap_or(x)</code> nhận fallback đã tính, <code>unwrap_or_else(f)</code> chỉ gọi <code>f</code> trên nhánh lỗi. Khi mở file, <code>ErrorKind::NotFound</code> là ca riêng, còn lỗi quyền truy cập hoặc I/O khác cần đường xử lý tương ứng.</p>
           <p><code>panic!</code> thường unwind hoặc abort tùy cấu hình. Abort dừng process mà không unwind stack. Dữ liệu request sai, config lỗi hoặc mạng gián đoạn thường đi qua <code>Result</code>. <code>thiserror</code> sinh <code>std::error::Error</code> và <code>Display</code> từ derive và <code>#[error(...)]</code>. <code>#[from]</code> sinh phép chuyển từ kiểu nguồn và đánh dấu source. Giữ loại lỗi nghiệp vụ, lỗi điều phối và mã công khai ở đúng lớp.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html">Rust Book · Error Handling</a> · <a href="https://docs.rs/thiserror/latest/thiserror/">thiserror</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html">Rust Book · Error Handling</a> · <a href="https://docs.rs/thiserror/latest/thiserror/">thiserror</a></p>
+          </article>
 
-          <h3 id="ch10">10 · Generics, traits và lifetimes</h3>
-          <ul>
+          <article class="book-chapter" aria-labelledby="ch10">
+            <h3 id="ch10">10 · Generics, traits và lifetimes</h3>
+            <p>Một generic cho phép dùng cùng thuật toán với nhiều kiểu. Trait bound nói những thao tác nào thân hàm được phép thực hiện. Lifetime trả lời câu khác: giá trị được mượn từ đâu, và caller có thể giữ tham chiếu trong bao lâu?</p>
+            <pre><code class="rust-sample">fn greater&lt;T: Ord&gt;(a: T, b: T) -&gt; T {
+    if a &gt; b { a } else { b }
+}
+fn label&lt;'a&gt;(name: &amp;'a str, _context: &amp;str) -&gt; &amp;'a str {
+    name
+}
+
+let name = String::from("An");
+let shown;
+{
+    let tmp = String::from("hôm nay");
+    shown = label(&amp;name, &amp;tmp);
+}
+println!("{shown}: {}", greater(9, 4));</code></pre>
+            <p>Ở dòng gọi <code>greater(9, 4)</code>, tham số kiểu <code>T</code> được suy ra là số nguyên và <code>Ord</code> cho phép so sánh. Với <code>label</code>, đầu ra chỉ gắn với <code>name</code>. Vì vậy <code>shown</code> vẫn hợp lệ sau khi <code>tmp</code> bị drop. Kết quả là <code>An: 9</code>.</p>
+            <p><strong>Cách giải lifetime.</strong> Đánh dấu scope của owner. Gạch chân input nào cấp dữ liệu cho output. Nếu chữ ký cho phép output đến từ hai input có chung <code>'a</code>, caller chỉ có thể dùng kết quả trong phần thời gian hợp lệ chung. Với method <code>fn name(&amp;self) -&gt; &amp;str</code>, quy tắc elision gắn output với borrow của <code>self</code>. Nếu trả chuỗi mới được dựng trong hàm, trả <code>String</code> để chuyển ownership.</p>
+            <details class="lesson-check"><summary>fn f(x: &amp;str, y: &amp;str) -&gt; &amp;str có đủ thông tin chỉ bằng chữ ký không?</summary><p>Hai input có lifetime độc lập, nên cần làm rõ nguồn của output. Ví dụ nếu chỉ trả <code>x</code>, viết <code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;str) -&gt; &amp;'a str</code>.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <ul>
             <li>Generics tham số hóa kiểu. Compiler monomorphize cho các kiểu cụ thể được dùng. <code>T: Read + Send</code> yêu cầu cả hai trait. <code>where</code> giúp trình bày bound dài. Trait có thể cung cấp method mặc định.</li>
             <li><code>impl Trait</code> ở tham số là dạng generic. Ở đầu ra, nó ẩn một kiểu cụ thể được hàm chọn, thường cần thống nhất qua các nhánh trả. Với trait và kiểu đều đến từ bên ngoài, orphan rule thường chặn implementation trực tiếp. Newtype cục bộ là cách thể hiện một kiểu thuộc crate mình.</li>
             <li>Lifetime annotation mô tả quan hệ giữa các borrow. Với <code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code>, đầu ra phải hợp lệ trong vùng borrow chung được suy ra. Nếu chỉ trả <code>x</code>, có thể gắn <code>'a</code> riêng cho <code>x</code>. Trong <code>fn name(&amp;self) -&gt; &amp;str</code>, elision gắn đầu ra với receiver. <code>&amp;'static str</code> hợp lệ suốt chương trình, còn bound <code>T: 'static</code> cho phép kiểu sở hữu không giữ borrow ngắn hạn.</li>
@@ -154,32 +366,124 @@ println!("{}", s.len());  // 4 byte</code></pre>
     left
 }
 // Đầu ra mượn left. _right có thể hết scope sớm hơn.</code></pre>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch10-00-generics.html">Rust Book · Generic Types, Traits, and Lifetimes</a> · <a href="https://doc.rust-lang.org/rust-by-example/trait/derive.html">Rust By Example · Derive</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch10-00-generics.html">Rust Book · Generic Types, Traits, and Lifetimes</a> · <a href="https://doc.rust-lang.org/rust-by-example/trait/derive.html">Rust By Example · Derive</a></p>
+          </article>
 
-          <h3>11 · Unit, integration và doctest</h3>
-          <p><code>#[test]</code> chỉ định test. Unit test thường ở module <code>#[cfg(test)] mod tests</code> và có thể truy cập phần private ở module cha. Integration test dưới <code>tests/</code> biên dịch như crate riêng và dùng public API. Doctest chạy ví dụ tài liệu, thường từ library. <code>assert_eq!</code> cần <code>PartialEq</code> để so và <code>Debug</code> để in lỗi. <code>#[should_panic(expected = "…")]</code> kiểm substring thông điệp panic. Test trả <code>Result&lt;(), E&gt;</code> fail khi trả <code>Err</code>. Các test có thể chạy song song, nên tránh để nhiều test sửa cùng file hoặc cấu hình dùng chung.</p>
+          <article class="book-chapter" aria-labelledby="ch11">
+            <h3 id="ch11">11 · Unit, integration và doctest</h3>
+            <p>Một test tốt có input, hành động và kỳ vọng cụ thể. Khi kiểm tra chia số, test giá trị bình thường và cả trường hợp mẫu số bằng 0. Kiểu trả về cho phép kiểm lỗi bằng một assert bình thường.</p>
+            <pre><code class="rust-test">fn div(n: u32, d: u32) -&gt; Option&lt;u32&gt; { n.checked_div(d) }
+
+#[cfg(test)]
+mod tests {
+    use super::div;
+
+    #[test]
+    fn normal_input() { assert_eq!(div(7, 2), Some(3)); }
+    #[test]
+    fn zero_divisor() { assert_eq!(div(7, 0), None); }
+}</code></pre>
+            <p>Unit test đặt gần mã và có thể kiểm hàm nội bộ. Integration test trong <code>tests/</code> dùng API public của library theo cách caller sử dụng. Doc test chạy ví dụ mã trong tài liệu để kiểm ví dụ còn đúng. <code>cargo test normal_input</code> lọc tên, còn <code>cargo test -- --nocapture</code> truyền cờ hiển thị stdout cho test runner.</p>
+            <details class="lesson-check"><summary>Muốn kiểm một hàm trả Err khi input sai, nên dùng #[should_panic] hay assert?</summary><p>Dùng assert trên <code>Err</code>. <code>#[should_panic]</code> dành cho hành vi panic có chủ đích.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>#[test]</code> chỉ định test. Unit test thường ở module <code>#[cfg(test)] mod tests</code> và có thể truy cập phần private ở module cha. Integration test dưới <code>tests/</code> biên dịch như crate riêng và dùng public API. Doctest chạy ví dụ tài liệu, thường từ library. <code>assert_eq!</code> cần <code>PartialEq</code> để so và <code>Debug</code> để in lỗi. <code>#[should_panic(expected = "…")]</code> kiểm substring thông điệp panic. Test trả <code>Result&lt;(), E&gt;</code> fail khi trả <code>Err</code>. Các test có thể chạy song song, nên tránh để nhiều test sửa cùng file hoặc cấu hình dùng chung.</p>
           <p><code>cargo test parse</code> lọc theo substring tên. <code>cargo test -- --nocapture</code> cho xem output trong lúc chạy. <code>#[ignore]</code> bỏ qua mặc định và <code>cargo test -- --ignored</code> chạy các test đó. Dùng fake in-memory cho trạng thái thật đơn giản, fake cấu hình lỗi cho nhánh thất bại và double đếm số lần gọi để kiểm tra việc không tạo side effect.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch11-00-testing.html">Rust Book · Writing Automated Tests</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch11-00-testing.html">Rust Book · Writing Automated Tests</a></p>
+          </article>
+
         </section>
 
         <section id="tools">
           <h2>Chương 12–15 · CLI, iterator và smart pointer</h2>
-          <h3>12 · Minigrep và phân tách I/O</h3>
-          <p><code>env::args()</code> thường có tên chương trình ở vị trí 0. Có thể tiêu thụ iterator bằng <code>next()</code> khi parse lần lượt. <code>read_to_string</code> đọc toàn bộ và yêu cầu UTF-8 hợp lệ. Với tệp lớn, <code>BufRead::lines()</code> trên <code>BufReader</code> cho từng dòng dưới dạng <code>io::Result&lt;String&gt;</code>. <code>str::lines()</code> trên chuỗi đã có trả các slice <code>&amp;str</code>. Dùng lifetime của nội dung cho <code>Vec&lt;&amp;'a str&gt;</code> trả từ hàm tìm kiếm. CLI dùng stdout cho dữ liệu, stderr cho lỗi và exit khác 0 khi thất bại. Cờ như ignore-case đọc lúc dựng config để phần tìm kiếm có input tường minh.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch12-00-an-io-project.html">Rust Book · An I/O Project</a></p>
-          <h3>13 · Closure và iterator</h3>
-          <p>Closure có thể capture bằng borrow hoặc bằng giá trị. Tất cả closure implement <code>FnOnce</code>. Closure có thể gọi nhiều lần bằng mutable borrow của chính nó nếu implement <code>FnMut</code>. Closure gọi được qua shared borrow nếu implement <code>Fn</code>. Closure gọi <code>drop(s)</code> với <code>s: String</code> đã capture theo giá trị chỉ implement <code>FnOnce</code>. Closure <code>move || s.len()</code> giữ ownership của <code>s</code> và vẫn có thể implement <code>Fn</code> vì thân chỉ đọc <code>s</code>.</p>
+          <article class="book-chapter" aria-labelledby="ch12">
+            <h3 id="ch12">12 · Minigrep và phân tách I/O</h3>
+            <p>Tách nơi đọc dữ liệu khỏi nơi xử lý dữ liệu. Chương trình thật đọc arguments, đọc file và in kết quả. Hàm tìm kiếm nhận query cùng chuỗi có sẵn, nên test được bằng một literal.</p>
+            <pre><code class="rust-sample">fn search&lt;'a&gt;(query: &amp;str, body: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
+    body.lines().filter(|line| line.contains(query)).collect()
+}
+
+let body = String::from("mưa\nnắng\nmưa lớn");
+let found = search("mưa", &amp;body);
+println!("{}", found.join(" / "));</code></pre>
+            <p><code>lines()</code> sinh các lát cắt của <code>body</code>. <code>filter</code> giữ dòng chứa query. <code>collect</code> thu các reference vào Vec. Kết quả in <code>mưa / mưa lớn</code>. Vì output mượn nội dung <code>body</code>, hãy giữ owner đó còn sống khi đọc <code>found</code>.</p>
+            <p><strong>Luồng thực tế.</strong> <code>env::args()</code> lấy đối số; phần tử đầu thường là tên hoặc đường dẫn chương trình. <code>read_to_string</code> đọc toàn bộ UTF-8, còn <code>BufRead::lines()</code> xử lý dần và mỗi dòng là <code>io::Result&lt;String&gt;</code>. Kết quả tìm kiếm đi stdout. Thông báo lỗi đi stderr và chương trình báo exit code thất bại nếu cần.</p>
+            <details class="lesson-check"><summary>Có thể hủy query ngay sau search rồi dùng found không?</summary><p>Có, nếu caller sở hữu query riêng. Chữ ký gắn kết quả với <code>body</code> và compiler kiểm điều đó.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>env::args()</code> thường có tên chương trình ở vị trí 0. Có thể tiêu thụ iterator bằng <code>next()</code> khi parse lần lượt. <code>read_to_string</code> đọc toàn bộ và yêu cầu UTF-8 hợp lệ. Với tệp lớn, <code>BufRead::lines()</code> trên <code>BufReader</code> cho từng dòng dưới dạng <code>io::Result&lt;String&gt;</code>. <code>str::lines()</code> trên chuỗi đã có trả các slice <code>&amp;str</code>. Dùng lifetime của nội dung cho <code>Vec&lt;&amp;'a str&gt;</code> trả từ hàm tìm kiếm. CLI dùng stdout cho dữ liệu, stderr cho lỗi và exit khác 0 khi thất bại. Cờ như ignore-case đọc lúc dựng config để phần tìm kiếm có input tường minh.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch12-00-an-io-project.html">Rust Book · An I/O Project</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch13">
+            <h3 id="ch13">13 · Closure và iterator</h3>
+            <p>Closure là một callable có thể lấy dữ liệu từ scope xung quanh. Iterator là một luồng item được kéo từng phần tử. Đọc pipeline từ trái sang phải để đoán kiểu item, rồi từ bước cuối quay lại để biết khi nào phép biến đổi chạy.</p>
+            <pre><code class="rust-sample">let nums = vec![1, 2, 3, 4];
+let factor = 3;
+let output: Vec&lt;i32&gt; = nums.iter()
+    .copied()
+    .filter(|n| *n % 2 == 0)
+    .map(|n| n * factor)
+    .collect();
+println!("{output:?}, len = {}", nums.len());</code></pre>
+            <ol><li><code>iter()</code> cho <code>&amp;i32</code>. <code>copied()</code> đổi thành <code>i32</code> vì kiểu đó <code>Copy</code>.</li><li><code>filter</code> đưa reference của item cho predicate, nên <code>n</code> trong closure là <code>&amp;i32</code>. Pipeline giữ 2 và 4.</li><li><code>map</code> nhận item theo giá trị. Closure mượn <code>factor</code>. <code>collect</code> kéo kết quả thành <code>[6, 12]</code>. <code>nums</code> còn dùng được và output cuối là <code>[6, 12], len = 4</code>.</li></ol>
+            <p><strong>Đọc thân closure để suy ra trait.</strong> Closure chỉ đọc capture có thể dùng như <code>Fn</code>. Closure cập nhật biến capture thường cần <code>FnMut</code>. Closure chuyển giá trị capture ra ngoài khi gọi chỉ còn <code>FnOnce</code>. <code>move</code> chọn cách đưa dữ liệu vào closure. Trait gọi phụ thuộc cách thân closure dùng dữ liệu sau khi capture.</p>
+            <details class="lesson-check"><summary>Thay nums.iter().copied() bằng nums.into_iter() thì sao?</summary><p>Pipeline vẫn sinh <code>i32</code> và tính ra <code>[6, 12]</code>. Nhưng <code>nums</code> bị tiêu thụ, nên phần <code>nums.len()</code> làm toàn bộ ví dụ không biên dịch.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Closure có thể capture bằng borrow hoặc bằng giá trị. Tất cả closure implement <code>FnOnce</code>. Closure có thể gọi nhiều lần bằng mutable borrow của chính nó nếu implement <code>FnMut</code>. Closure gọi được qua shared borrow nếu implement <code>Fn</code>. Closure gọi <code>drop(s)</code> với <code>s: String</code> đã capture theo giá trị chỉ implement <code>FnOnce</code>. Closure <code>move || s.len()</code> giữ ownership của <code>s</code> và vẫn có thể implement <code>Fn</code> vì thân chỉ đọc <code>s</code>.</p>
           <p>Với <code>Vec&lt;T&gt;</code>, <code>iter()</code> cho <code>&amp;T</code>, <code>iter_mut()</code> cho <code>&amp;mut T</code>, <code>into_iter()</code> trên Vec sở hữu cho <code>T</code>. Kiểu item thay đổi theo receiver: <code>(&amp;v).into_iter()</code> vẫn cho <code>&amp;T</code>. <code>map</code> nhận item, <code>filter</code> đưa borrow của item cho predicate, và <code>filter_map</code> giữ payload của <code>Some</code>. Các adapter này lazy. <code>next()</code> kéo item kế tiếp, <code>collect</code> xây collection, còn <code>sum</code> gộp các item. <code>copied()</code> đổi <code>&amp;T</code> thành <code>T</code> khi <code>T: Copy</code>. <code>cloned()</code> dùng <code>Clone</code>.</p>
           <pre><code>let v = vec![1, 2, 3, 4];
 let total: i32 = v.iter().copied().filter(|n| n % 2 == 0).sum();
 assert_eq!((total, v.len()), (6, 4));</code></pre>
           <p>Với array trong edition 2024, <code>array.into_iter()</code> dùng iterator theo giá trị. Lưu ý edition khi đọc code: cùng cú pháp method trên array trong edition 2015 hoặc 2018 có quy tắc tương thích khiến item là reference.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch13-00-functional-features.html">Rust Book · Iterators and Closures</a> · <a href="https://doc.rust-lang.org/edition-guide/rust-2021/IntoIterator-for-arrays.html">Rust Edition Guide · IntoIterator for arrays</a></p>
-          <h3>14 · Cargo nâng cao</h3>
-          <p><code>[profile.release]</code> cấu hình cách build release. Cargo workspace dùng chung <code>Cargo.lock</code> và thư mục <code>target</code> theo mặc định. <code>cargo test -p domain</code> chọn một package. <code>///</code> ghi tài liệu cho item theo sau và <code>//!</code> thường mô tả module/crate hiện tại. <code>cargo doc --open</code> sinh và mở docs. <code>cargo publish</code> xuất bản, <code>cargo install</code> cài binary và có thể cung cấp subcommand <code>cargo-foo</code> gọi bằng <code>cargo foo</code>. <code>cargo add</code> thêm dependency vào manifest.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch14-00-more-about-cargo.html">Rust Book · More About Cargo</a></p>
-          <h3 id="ch15">15 · Smart pointers</h3>
-          <table>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch13-00-functional-features.html">Rust Book · Iterators and Closures</a> · <a href="https://doc.rust-lang.org/edition-guide/rust-2021/IntoIterator-for-arrays.html">Rust Edition Guide · IntoIterator for arrays</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch14">
+            <h3 id="ch14">14 · Cargo nâng cao</h3>
+            <p>Hãy hình dung một sản phẩm gồm thư viện tính giá và chương trình dòng lệnh dùng thư viện đó. Hai package có manifest riêng và có thể cùng thuộc một Cargo workspace. Cargo dùng chung lockfile và thư mục chứa artifact tại root workspace theo mặc định.</p>
+            <pre><code># Cargo.toml ở root workspace
+[workspace]
+members = ["pricing", "cli"]
+resolver = "3"
+
+[profile.release]
+opt-level = 3</code></pre>
+            <p><code>cargo test -p pricing</code> chọn package tên <code>pricing</code>. <code>cargo test --workspace</code> áp dụng cho các thành viên. <code>cargo build --release</code> chọn profile release. Khi đọc đề, phân biệt <code>package</code>, <code>workspace</code> và <code>profile</code>; đây là ba lớp cấu hình khác nhau.</p>
+            <p><code>///</code> tạo tài liệu cho item kế tiếp. <code>cargo doc --open</code> xây và mở docs. <code>cargo add</code> bổ sung dependency cho package, <code>cargo install</code> cài công cụ binary và <code>cargo publish</code> phát hành package lên registry.</p>
+            <details class="lesson-check"><summary>Muốn thêm thư viện vào dependencies của cli, chọn cargo add hay cargo install?</summary><p>Dùng <code>cargo add</code> cho package <code>cli</code>. <code>cargo install</code> cài chương trình chạy từ dòng lệnh.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>[profile.release]</code> cấu hình cách build release. Cargo workspace dùng chung <code>Cargo.lock</code> và thư mục <code>target</code> theo mặc định. <code>cargo test -p domain</code> chọn một package. <code>///</code> ghi tài liệu cho item theo sau và <code>//!</code> thường mô tả module/crate hiện tại. <code>cargo doc --open</code> sinh và mở docs. <code>cargo publish</code> xuất bản, <code>cargo install</code> cài binary và có thể cung cấp subcommand <code>cargo-foo</code> gọi bằng <code>cargo foo</code>. <code>cargo add</code> thêm dependency vào manifest.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch14-00-more-about-cargo.html">Rust Book · More About Cargo</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch15">
+            <h3 id="ch15">15 · Smart pointers</h3>
+            <p>Mỗi smart pointer giải quyết một nhu cầu khác. <code>Box&lt;T&gt;</code> có một owner và đưa <code>T</code> ra sau một lớp con trỏ, hữu ích với kiểu đệ quy. <code>Rc&lt;T&gt;</code> cho nhiều owner cùng một allocation trên một luồng. <code>RefCell&lt;T&gt;</code> kiểm quy tắc borrow lúc chạy, chẳng hạn khi cần thay đổi dữ liệu qua một shared reference.</p>
+            <pre><code class="rust-sample">use std::{cell::RefCell, rc::Rc};
+
+let queue = Rc::new(RefCell::new(vec![1]));
+let peer = Rc::clone(&amp;queue);
+peer.borrow_mut().push(2);
+
+let view = queue.borrow();
+println!("{view:?}");
+println!("{}", peer.try_borrow_mut().is_err());
+drop(view);
+println!("{}", peer.try_borrow_mut().is_ok());</code></pre>
+            <p><code>peer</code> và <code>queue</code> nhìn cùng một Vec nên cả hai thấy <code>[1, 2]</code>. Trong khi guard <code>view</code> còn sống, borrow mutable thất bại. Sau khi drop guard, borrow mutable thành công. Hai dòng boolean đều là <code>true</code>. Nếu thay <code>try_borrow_mut()</code> bằng <code>borrow_mut()</code> khi đang xung đột, chương trình panic.</p>
+            <p><strong>Vòng tham chiếu.</strong> Hai <code>Rc</code> có thể giữ nhau sống nếu có hai cạnh strong. Dùng <code>Weak</code> cho cạnh tham chiếu ngược khi hợp đồng phù hợp. <code>Weak::upgrade()</code> trả <code>None</code> nếu value đã mất owner strong. <code>Deref</code> hỗ trợ mượn target; <code>Drop</code> giải phóng tài nguyên lúc value bị hủy.</p>
+            <details class="lesson-check"><summary>Cần nhiều owner ở các thread và sửa chung dữ liệu thì chọn gì?</summary><p><code>Arc&lt;Mutex&lt;T&gt;&gt;</code> là một lựa chọn phổ biến. <code>Arc</code> chia sẻ ownership và <code>Mutex</code> cấp quyền sửa tuần tự.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <table>
             <thead><tr><th>Kiểu hoặc trait</th><th>Vai trò</th></tr></thead>
             <tbody>
               <tr><td><code>Box&lt;T&gt;</code></td><td>Ownership qua indirection cố định kích thước, hữu ích cho <code>enum List { Cons(i32, Box&lt;List&gt;), Nil }</code>.</td></tr>
@@ -189,46 +493,163 @@ assert_eq!((total, v.len()), (6, 4));</code></pre>
             </tbody>
           </table>
           <p><strong>Chọn theo nhu cầu.</strong> Ưu tiên <code>Box</code> nếu chỉ cần một owner qua indirection, <code>Rc</code> cho nhiều owner cùng luồng, <code>RefCell</code> khi cần sửa qua shared reference trong một luồng và chấp nhận kiểm tra borrow lúc chạy. <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> kết hợp hai nhu cầu cuối. Guard từ <code>borrow()</code> và <code>borrow_mut()</code> giữ borrow động cho đến khi bị drop.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch15-00-smart-pointers.html">Rust Book · Smart Pointers</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch15-00-smart-pointers.html">Rust Book · Smart Pointers</a></p>
+          </article>
+
         </section>
         <section id="advanced">
           <h2>Chương 16–21 · Concurrency và Rust nâng cao</h2>
-          <h3>16 · Thread, channel, Send và Sync</h3>
-          <p><code>thread::spawn</code> tạo OS thread. Closure <code>move</code> thường cần để đưa giá trị sở hữu vào thread, và <code>join()</code> chờ kết quả. Thread có scope cung cấp cách borrow dữ liệu khi compiler có thể bảo đảm tất cả thread kết thúc trong scope. <code>mpsc</code> có nhiều sender và một receiver. Khi mọi sender bị drop, receiver vẫn lấy được message đã buffer, sau đó <code>recv()</code> báo disconnect. <code>try_recv()</code> không chờ.</p>
+          <article class="book-chapter" aria-labelledby="ch16">
+            <h3 id="ch16">16 · Thread, channel, Send và Sync</h3>
+            <p>Hai thread có thể trao đổi bằng channel hoặc giữ trạng thái chung. Gửi qua channel chuyển dữ liệu từ sender đến receiver. Với shared state, chọn cấu trúc quản lý quyền sở hữu và một cơ chế đồng bộ phù hợp.</p>
+            <pre><code class="rust-sample">use std::{sync::mpsc, thread};
+
+let (sender, receiver) = mpsc::channel();
+let worker = thread::spawn(move || {
+    sender.send(String::from("xong")).unwrap();
+});
+worker.join().unwrap();
+println!("{}", receiver.recv().unwrap());
+println!("{}", receiver.recv().is_err());</code></pre>
+            <p><code>move</code> đưa sender vào closure. <code>send</code> chuyển chuỗi vào channel. Sau khi worker kết thúc, sender bị drop. Lần <code>recv()</code> đầu lấy phần tử đã nằm trong buffer và in <code>xong</code>. Lần hai thấy channel đã đóng và hết dữ liệu, nên in <code>true</code>.</p>
+            <p><strong>Hai trait đánh dấu.</strong> <code>Send</code> cho phép chuyển giá trị sang thread khác. <code>Sync</code> cho phép gửi shared reference sang thread khác. <code>Arc</code> quản lý refcount đa luồng, còn <code>Mutex</code> bảo vệ dữ liệu bằng guard. Khi guard drop, lock được nhả. Deadlock vẫn có thể xảy ra nếu nhiều thread giữ lock theo thứ tự mâu thuẫn.</p>
+            <details class="lesson-check"><summary>Nếu còn một Sender clone sống và buffer rỗng, recv có trả lỗi disconnect ngay không?</summary><p>Không. <code>recv</code> chờ message hoặc chờ mọi sender bị drop. <code>try_recv</code> có thể báo trạng thái rỗng ngay khi không muốn chờ.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>thread::spawn</code> tạo OS thread. Closure <code>move</code> thường cần để đưa giá trị sở hữu vào thread, và <code>join()</code> chờ kết quả. Thread có scope cung cấp cách borrow dữ liệu khi compiler có thể bảo đảm tất cả thread kết thúc trong scope. <code>mpsc</code> có nhiều sender và một receiver. Khi mọi sender bị drop, receiver vẫn lấy được message đã buffer, sau đó <code>recv()</code> báo disconnect. <code>try_recv()</code> không chờ.</p>
           <p><code>Send</code> cho phép chuyển giá trị qua thread. <code>Sync</code> nghĩa là <code>&amp;T: Send</code>. <code>Arc</code> chia sẻ ownership qua refcount atomic. Payload vẫn cần các trait phù hợp. <code>Arc&lt;RefCell&lt;T&gt;&gt;</code> không tự cung cấp thread-safe mutability. Dùng <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> khi cần trạng thái chung và truy cập độc quyền. Guard giải khóa khi drop. Nhiều lock cần thứ tự nhất quán để tránh vòng chờ. Nếu thread panic khi giữ lock, <code>std::sync::Mutex</code> có thể bị poisoned.</p>
           <p><code>Sender::send(value)</code> chuyển ownership của kiểu non-<code>Copy</code> vào kênh. Channel có buffer giới hạn có thể buộc bên gửi chờ khi đầy. <code>Receiver</code> có thể dùng vòng <code>for</code> đến khi channel đóng. Khi kiểm tra kết quả, lỗi <code>thread::JoinHandle::join()</code> biểu thị thread panic, và kiểu kết quả bên trong do closure quyết định.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch16-00-concurrency.html">Rust Book · Fearless Concurrency</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch16-00-concurrency.html">Rust Book · Fearless Concurrency</a></p>
+          </article>
 
-          <h3>17 · Future, async, await và Stream</h3>
-          <ul>
+          <article class="book-chapter" aria-labelledby="ch17">
+            <h3 id="ch17">17 · Future, async, await và Stream</h3>
+            <p><code>async fn</code> mô tả công việc có thể tạm dừng và tiếp tục. Khi gọi hàm, Rust tạo một future. Runtime poll future khi nó được chạy. Nếu công việc chưa sẵn sàng, future trả <code>Pending</code> và có thể dùng waker để báo runtime lên lịch poll lại.</p>
+            <pre><code class="rust-sample">async fn total() -&gt; u32 {
+    println!("đang tính");
+    7
+}
+let job = total();
+drop(job);
+println!("đã tạo future");</code></pre>
+            <p>Chương trình chỉ in <code>đã tạo future</code>. Future của <code>total()</code> được tạo rồi hủy trước khi runtime poll. Khi dùng <code>total().await</code> trong async context được runtime điều phối, thân hàm sẽ chạy và output là <code>7</code>.</p>
+            <ul><li><strong>Chờ từng việc.</strong> <code>a().await; b().await;</code> chạy hai future do các lệnh gọi đó tạo theo thứ tự.</li><li><strong>Chờ nhiều việc.</strong> <code>join!</code> poll các future trong cùng task và trả khi tất cả xong. <code>select!</code> chọn một nhánh sẵn sàng. <code>spawn</code> đưa một task riêng vào runtime. Drop <code>JoinHandle</code> của Tokio tách task, nên task có thể vẫn chạy.</li><li><strong>Stream và Pin.</strong> Future trả một output khi hoàn tất. Stream có thể cho nhiều item theo thời gian. <code>Pin</code> bảo vệ vị trí của giá trị <code>!Unpin</code> qua hợp đồng pinning; một handle như <code>Pin&lt;Box&lt;T&gt;&gt;</code> có thể chuyển đi trong khi allocation giữ nguyên vị trí.</li></ul>
+            <details class="lesson-check"><summary>timeout bọc RPC, vì sao Ok(Err(e)) khác Err(elapsed)?</summary><p><code>Ok(Err(e))</code> nghĩa là lời gọi kịp hoàn tất và RPC báo lỗi. <code>Err(elapsed)</code> nghĩa là lớp timeout hết thời gian chờ.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <ul>
             <li>Gọi <code>async fn</code> tạo một future lazy. Khi được poll, future tiến tới <code>Ready(output)</code> hoặc <code>Pending</code>. Waker báo executor khi nên lên lịch poll lại. <code>.await</code> chờ kết quả qua cơ chế này. Thân future có thể được biểu diễn bằng state machine.</li>
             <li>Khi tự tạo rồi <code>await</code> từng future liên tiếp, thân future thứ hai bắt đầu sau khi cái đầu hoàn tất. Task đã được spawn có thể chạy trong lúc bạn đang chờ một handle khác. <code>join!</code> poll nhiều future trong cùng task và chờ tất cả. <code>select!</code> chọn một nhánh sẵn sàng theo quy tắc macro. Với future sở hữu trực tiếp bởi lời gọi, nhánh thua bị drop khi macro trả. Concurrency là các việc có thể tiến triển xen kẽ. Parallelism là thực thi thực sự cùng lúc.</li>
             <li><code>Stream</code> tạo nhiều item async và có thể kết thúc. <code>Pin</code> giúp giữ ổn định vị trí của pointee <code>!Unpin</code> theo hợp đồng pinning. Chuyển một handle đã pin như <code>Pin&lt;Box&lt;T&gt;&gt;</code> vẫn có thể giữ nguyên vị trí của giá trị phía sau.</li>
             <li><code>tokio::spawn</code> yêu cầu future và output thỏa <code>Send + 'static</code>. Await handle trả <code>Result&lt;T, JoinError&gt;</code>. Drop handle tách task, task có thể tiếp tục. <code>timeout(d, f).await</code> trả <code>Result&lt;F::Output, Elapsed&gt;</code>, nên có thể gặp <code>Ok(Err(e))</code> từ chính RPC hoặc <code>Err(Elapsed)</code> do timeout. Timeout dựa vào cooperative scheduling. Future giữ worker và chưa yield có thể chạy quá thời lượng trước khi runtime kiểm deadline lại.</li>
             <li><code>std::thread::sleep</code> hoặc tác vụ CPU dài chặn async worker. Dùng API async cho I/O và sleep, cân nhắc <code>spawn_blocking</code> hoặc pool riêng cho việc blocking/CPU. Chương 17 dùng crate hỗ trợ <code>trpl</code> để minh họa, còn lộ trình triển khai trực tiếp với Tokio.</li>
           </ul>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch17-00-async-await.html">Rust Book · Asynchronous Programming</a> · <a href="https://doc.rust-lang.org/stable/book/ch17-05-traits-for-async.html">Rust Book · Future, Stream, Pin</a> · <a href="https://tokio.rs/tokio/tutorial/spawning">Tokio · Spawning</a> · <a href="https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html">Tokio · JoinHandle</a> · <a href="https://docs.rs/tokio/latest/tokio/time/fn.timeout.html">Tokio · timeout</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch17-00-async-await.html">Rust Book · Asynchronous Programming</a> · <a href="https://doc.rust-lang.org/stable/book/ch17-05-traits-for-async.html">Rust Book · Future, Stream, Pin</a> · <a href="https://tokio.rs/tokio/tutorial/spawning">Tokio · Spawning</a> · <a href="https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html">Tokio · JoinHandle</a> · <a href="https://docs.rs/tokio/latest/tokio/time/fn.timeout.html">Tokio · timeout</a></p>
+          </article>
 
-          <h3 id="ch18">18 · Encapsulation, trait objects và state pattern</h3>
-          <p>Struct có field private và phương thức public giúp giữ invariant. Trait object như <code>Box&lt;dyn Draw&gt;</code> cho phép một Vec chứa nhiều implementation khác kiểu và gọi method qua vtable lúc chạy. <code>&amp;dyn Draw</code> cũng dispatch động và mượn đối tượng. Generic <code>T: Draw</code> chuyên biệt hóa theo kiểu cụ thể. Trait object yêu cầu trait dyn-compatible. Một method generic có thể tồn tại bên cạnh các method dùng được qua <code>dyn</code> nếu method generic mang <code>where Self: Sized</code> và được gọi trên kiểu phù hợp. Chọn enum cho tập biến thể đóng, trait object khi muốn thêm implementation, typestate khi muốn chữ ký method giới hạn chuyển trạng thái.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch18-00-oop.html">Rust Book · Object-Oriented Programming Features</a></p>
-          <h3>19 · Pattern, destructuring, guard</h3>
-          <p><code>let (x, ..) = value</code> lấy phần đầu tuple. <code>Point { x, .. }</code> destructure field <code>x</code>. <code>1 | 3</code> là or-pattern. <code>n @ 1..=5</code> kiểm range và bind giá trị thành <code>n</code>. <code>Some(x) if x &gt; 0</code> có guard. Compiler vẫn cần bao phủ trường hợp guard false. <code>_</code> không bind và trong <code>let _ = s</code> không move <code>s</code>. <code>_s</code> là binding thật và có thể move. <code>let Some(x) = opt;</code> bị từ chối vì pattern có thể thất bại. Dùng <code>if let</code>, <code>match</code> hoặc <code>let … else</code>.</p>
+          <article class="book-chapter" aria-labelledby="ch18">
+            <h3 id="ch18">18 · Encapsulation, trait objects và state pattern</h3>
+            <p>Trait mô tả hành vi chung. Nếu các phần tử đều có một kiểu đã biết, generic là lựa chọn tự nhiên. Nếu muốn đặt nhiều kiểu khác nhau vào cùng một collection nhưng gọi được cùng hành vi, một trait object có thể biểu diễn mỗi phần tử.</p>
+            <pre><code class="rust-sample">trait Describe {
+    fn describe(&amp;self) -&gt; &amp;'static str;
+}
+struct Bike;
+struct Bus;
+impl Describe for Bike { fn describe(&amp;self) -&gt; &amp;'static str { "xe đạp" } }
+impl Describe for Bus { fn describe(&amp;self) -&gt; &amp;'static str { "xe buýt" } }
+
+let vehicles: Vec&lt;Box&lt;dyn Describe&gt;&gt; = vec![Box::new(Bike), Box::new(Bus)];
+for vehicle in vehicles { println!("{}", vehicle.describe()); }</code></pre>
+            <p>Mỗi phần tử của Vec cùng kiểu <code>Box&lt;dyn Describe&gt;</code>, dù dữ liệu được box có kiểu khác nhau. Khi gọi <code>describe</code>, metadata của trait object đưa chương trình đến implementation tương ứng. Thứ tự in là <code>xe đạp</code>, rồi <code>xe buýt</code>.</p>
+            <p>Với một tập biến thể cố định, enum và <code>match</code> exhaustive thuận tiện. Với luồng trạng thái, có thể biểu diễn các trạng thái bằng kiểu riêng để chỉ method chuyển trạng thái hợp lệ mới xuất hiện. Ví dụ <code>Draft::publish(self) -&gt; Published</code> chuyển kiểu của giá trị qua chữ ký.</p>
+            <details class="lesson-check"><summary>Đổi Vec&lt;Box&lt;dyn Describe&gt;&gt; thành Vec&lt;Bike&gt; rồi chèn Bus được không?</summary><p>Mỗi phần tử trong <code>Vec&lt;Bike&gt;</code> phải có kiểu <code>Bike</code>. Nếu cần nhiều kiểu triển khai cùng trait, dùng trait object hoặc một enum chứa các kiểu được hỗ trợ.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>Struct có field private và phương thức public giúp giữ invariant. Trait object như <code>Box&lt;dyn Draw&gt;</code> cho phép một Vec chứa nhiều implementation khác kiểu và gọi method qua vtable lúc chạy. <code>&amp;dyn Draw</code> cũng dispatch động và mượn đối tượng. Generic <code>T: Draw</code> chuyên biệt hóa theo kiểu cụ thể. Trait object yêu cầu trait dyn-compatible. Một method generic có thể tồn tại bên cạnh các method dùng được qua <code>dyn</code> nếu method generic mang <code>where Self: Sized</code> và được gọi trên kiểu phù hợp. Chọn enum cho tập biến thể đóng, trait object khi muốn thêm implementation, typestate khi muốn chữ ký method giới hạn chuyển trạng thái.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch18-00-oop.html">Rust Book · Object-Oriented Programming Features</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch19">
+            <h3 id="ch19">19 · Pattern, destructuring, guard</h3>
+            <p>Pattern kiểm hình dạng và có thể đặt tên cho phần dữ liệu khớp mẫu. Trước khi mô phỏng <code>match</code>, xác định kiểu giá trị được match. Sau đó thử từng nhánh theo thứ tự: kiểm mẫu trước, kiểm guard sau.</p>
+            <pre><code class="rust-sample">let input = Some(4);
+let description = match input {
+    Some(n @ 1..=5) if n % 2 == 1 =&gt; "số lẻ nhỏ",
+    Some(2 | 4) =&gt; "số chẵn nhỏ",
+    Some(_) =&gt; "số khác",
+    None =&gt; "vắng mặt",
+};
+println!("{description}");</code></pre>
+            <p>Với <code>Some(4)</code>, range ở nhánh đầu khớp và bind <code>n = 4</code>, nhưng guard sai vì 4 chẵn. Nhánh thứ hai khớp <code>4</code>, nên chương trình in <code>số chẵn nhỏ</code>. <code>Some(_)</code> bao phủ các <code>Some</code> còn lại. <code>_</code> là wildcard, còn <code>_name</code> vẫn là binding và có thể move nếu nhận theo giá trị.</p>
+            <p><strong>Mẫu luôn khớp hay có thể trượt.</strong> <code>let (x, y) = (1, 2)</code> dùng mẫu tuple khớp mọi giá trị của kiểu đó. <code>Some(x)</code> có thể trượt khi input là <code>None</code>, vì vậy dùng <code>match</code>, <code>if let</code> hoặc <code>let … else</code>. Khi match <code>&amp;Option&lt;String&gt;</code> bằng <code>Some(name)</code>, <code>name</code> được mượn và có kiểu <code>&amp;String</code>.</p>
+            <details class="lesson-check"><summary>Có thể bỏ nhánh Some(_) vì nhánh đầu đã có guard không?</summary><p>Compiler cần thấy nhánh bao phủ cho mọi giá trị. Guard có thể sai ngay cả khi pattern khớp. Bỏ <code>Some(_)</code> sẽ làm match thiếu trường hợp.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p><code>let (x, ..) = value</code> lấy phần đầu tuple. <code>Point { x, .. }</code> destructure field <code>x</code>. <code>1 | 3</code> là or-pattern. <code>n @ 1..=5</code> kiểm range và bind giá trị thành <code>n</code>. <code>Some(x) if x &gt; 0</code> có guard. Compiler vẫn cần bao phủ trường hợp guard false. <code>_</code> không bind và trong <code>let _ = s</code> không move <code>s</code>. <code>_s</code> là binding thật và có thể move. <code>let Some(x) = opt;</code> bị từ chối vì pattern có thể thất bại. Dùng <code>if let</code>, <code>match</code> hoặc <code>let … else</code>.</p>
           <p>Pattern có thể xuất hiện trong tham số hàm, destructuring bằng <code>let</code>, vòng <code>for</code> và <code>while let</code>. Pattern irrefutable khớp mọi input thuộc kiểu đó. <code>while let Some(x) = stack.pop()</code> lấy item đến khi <code>None</code>. Match <code>&amp;Option&lt;String&gt;</code> bằng <code>Some(s)</code> bind <code>s: &amp;String</code> theo match ergonomics. Edition 2024 giới hạn việc ghi tường minh <code>mut</code>, <code>ref</code> và <code>ref mut</code> ở binding khi chế độ mặc định đã được suy ra là borrow.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch19-00-patterns.html">Rust Book · Patterns and Matching</a> · <a href="https://doc.rust-lang.org/edition-guide/rust-2024/match-ergonomics.html">Rust Edition Guide · Match ergonomics</a></p>
-          <h3 id="ch20">20 · Unsafe và các tính năng nâng cao</h3>
-          <ul>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch19-00-patterns.html">Rust Book · Patterns and Matching</a> · <a href="https://doc.rust-lang.org/edition-guide/rust-2024/match-ergonomics.html">Rust Edition Guide · Match ergonomics</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch20">
+            <h3 id="ch20">20 · Unsafe và các tính năng nâng cao</h3>
+            <p>Chương này gom nhiều công cụ cho các tình huống riêng. Bắt đầu bằng hợp đồng mà chương trình muốn biểu đạt. Nếu muốn compiler phân biệt hai đơn vị cùng cơ sở <code>u32</code>, dùng newtype. Nếu muốn gọi một hàm không capture, có thể dùng function pointer. Nếu muốn viết cú pháp lặp và sinh thêm mã tại compile time, dùng macro.</p>
+            <pre><code class="rust-sample">#[derive(Debug, PartialEq, Eq)]
+struct Seconds(u32);
+
+fn twice(n: u32) -&gt; u32 { n * 2 }
+fn measure(apply: fn(u32) -&gt; u32) -&gt; Seconds { Seconds(apply(5)) }
+
+macro_rules! display_time {
+    ($value:expr) =&gt; { println!("{} s", $value.0) };
+}
+
+display_time!(measure(twice));</code></pre>
+            <p><code>Seconds</code> là kiểu riêng nên chữ ký thể hiện đơn vị. Nếu dùng <code>type Seconds = u32</code>, đó chỉ là tên khác của <code>u32</code>. Hàm <code>twice</code> chuyển được sang <code>fn(u32) -&gt; u32</code>. Macro nhận biểu thức, sinh lời gọi <code>println!</code> và in <code>10 s</code>.</p>
+            <ul><li><strong>Trait nâng cao.</strong> <code>Iterator::Item</code> là associated type do mỗi implementation chọn. <code>trait Sub: Super</code> đòi kiểu triển khai <code>Super</code>. <code>&lt;T as Trait&gt;::method</code> chỉ rõ trait khi trùng tên.</li><li><strong>Kiểu.</strong> <code>str</code>, <code>[T]</code> và <code>dyn Trait</code> thường được dùng qua reference hoặc smart pointer vì kích thước được biết lúc chạy. Kiểu <code>!</code> mô tả biểu thức không trở về bình thường, ví dụ <code>panic!()</code>.</li><li><strong>Unsafe.</strong> Dereference raw pointer và gọi unsafe function cần bằng chứng về các điều kiện an toàn. Ví dụ pointer phải hợp lệ cho thao tác đọc tại thời điểm đọc. Compiler vẫn kiểm kiểu và borrow của reference. Giữ vùng unsafe nhỏ và đưa ra wrapper safe khi wrapper kiểm soát được mọi điều kiện cần thiết.</li></ul>
+            <details class="lesson-check"><summary>Closure dùng một biến được capture có chuyển sang fn pointer được không?</summary><p>Function pointer không mang môi trường capture. Dùng bound <code>F: Fn(...)</code> hoặc trait object thích hợp để truyền closure kèm dữ liệu nó giữ.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <ul>
             <li>Các thao tác unsafe tiêu biểu trong sách gồm dereference raw pointer, gọi unsafe function/method, truy cập hoặc sửa mutable static, implement unsafe trait và đọc field của union. Quy tắc kiểu và borrow vẫn áp dụng. <code>unsafe fn</code> đặt điều kiện an toàn lên caller, còn <code>unsafe { ... }</code> là nơi mã thực hiện thao tác và phải bảo đảm điều kiện tương ứng. Với FFI, chú ý ABI, layout, ownership và thời hạn pointer. Giữ đoạn unsafe nhỏ và chỉ đưa ra API safe khi hợp đồng được bảo đảm.</li>
             <li><code>Iterator::Item</code> là associated type cố định ở mỗi implementation. Trait generic có thể có nhiều implementation cho cùng kiểu nếu tham số trait khác nhau và tuân thủ coherence. Một tham số kiểu mặc định như <code>Rhs = Self</code> trong <code>Add</code> dùng cho trường hợp phổ biến. <code>trait Sub: Super</code> yêu cầu kiểu implement cả <code>Super</code>. <code>&lt;Dog as Animal&gt;::name()</code> chỉ rõ implementation.</li>
             <li><code>!</code> là kiểu của biểu thức không trở về bình thường, ví dụ panic. <code>str</code>, <code>[T]</code> và <code>dyn Trait</code> có kích thước động, thường đi qua reference hoặc pointer. <code>?Sized</code> bỏ ràng buộc <code>Sized</code> mặc định ở generic thích hợp.</li>
             <li><code>type Meters = u64</code> đặt tên khác cho <code>u64</code>. <code>struct Meters(u64)</code> tạo kiểu riêng, dùng để phân biệt đơn vị và có thể bọc kiểu ngoài. <code>fn(i32) -&gt; i32</code> là function pointer. Closure không capture có thể coerce vào pointer tương thích. Với closure có capture, dùng generic bound, <code>impl Fn</code> cho một kiểu ẩn hoặc <code>Box&lt;dyn Fn(...)&gt;</code> cho nhiều kiểu.</li>
             <li><code>macro_rules!</code> ghép mẫu token và sinh mã. Macro procedural nhận và trả token stream, có dạng derive, attribute và function-like. <code>#[derive(...)]</code> thường sinh implementation, còn <code>println!(...)</code> dùng cú pháp gọi macro.</li>
           </ul>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch20-00-advanced-features.html">Rust Book · Advanced Features</a></p>
-          <h3 id="ch21">21 · Web server đa luồng</h3>
-          <p>TCP listener nhận kết nối, handler đọc yêu cầu và ghi phản hồi. Một handler blocking chậm trên server một thread làm kết nối khác phải chờ. Thread pool tái sử dụng số worker giới hạn. Queue cần chính sách giới hạn/backpressure riêng. Job trong sách là closure <code>FnOnce() + Send + 'static</code> gửi qua channel. Receiver được chia sẻ bằng <code>Arc&lt;Mutex&lt;Receiver&lt;Job&gt;&gt;&gt;</code>. Tách bước nhận job khỏi bước gọi job để guard được drop trước khi chạy job, giúp worker khác lấy việc tiếp.</p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch20-00-advanced-features.html">Rust Book · Advanced Features</a></p>
+          </article>
+
+          <article class="book-chapter" aria-labelledby="ch21">
+            <h3 id="ch21">21 · Web server đa luồng</h3>
+            <p>Thread pool giúp giới hạn số worker. Hãy tách ba bước: nhận request, đưa công việc vào queue, worker nhận job rồi xử lý. Kết nối chậm trên server một luồng chặn mọi kết nối đằng sau. Nhiều worker cho phép việc khác tiến triển trong lúc một worker đang chờ I/O.</p>
+            <pre><code class="rust-sample">use std::{sync::mpsc, thread};
+
+type Job = Box&lt;dyn FnOnce() + Send + 'static&gt;;
+let (sender, receiver) = mpsc::channel::&lt;Job&gt;();
+let worker = thread::spawn(move || {
+    for work in receiver { work(); }
+});
+
+assert!(sender.send(Box::new(|| println!("xử lý xong"))).is_ok());
+drop(sender);
+worker.join().unwrap();</code></pre>
+            <p>Ví dụ một worker làm rõ điều kiện dừng. Job đã vào queue vẫn được xử lý và in <code>xử lý xong</code>. Drop sender báo không còn đầu vào. Vòng lặp receiver kết thúc sau khi queue đã hết, nên <code>join</code> có thể hoàn tất.</p>
+            <p><strong>Khi nhiều worker chia sẻ receiver.</strong> Dùng <code>Arc&lt;Mutex&lt;Receiver&lt;Job&gt;&gt;&gt;</code> trong thiết kế của sách. Giữ lock khi lấy job, nhả guard trước khi gọi job. Nếu giữ guard qua lúc xử lý, các worker còn lại phải đợi lấy job dù đang rảnh. Queue cũng cần chính sách đầy, vì giới hạn số thread chỉ giới hạn số job đang chạy đồng thời.</p>
+            <details class="lesson-check"><summary>Vì sao join trước drop(sender) có thể mắc kẹt?</summary><p>Worker có thể đang chờ job mới khi sender vẫn sống. Thread chính lại chờ worker kết thúc. Phát tín hiệu dừng, chẳng hạn đóng channel, trước khi join.</p></details>
+            <details class="chapter-reference">
+              <summary>Tra nhanh quy tắc và thuật ngữ</summary>
+              <p>TCP listener nhận kết nối, handler đọc yêu cầu và ghi phản hồi. Một handler blocking chậm trên server một thread làm kết nối khác phải chờ. Thread pool tái sử dụng số worker giới hạn. Queue cần chính sách giới hạn/backpressure riêng. Job trong sách là closure <code>FnOnce() + Send + 'static</code> gửi qua channel. Receiver được chia sẻ bằng <code>Arc&lt;Mutex&lt;Receiver&lt;Job&gt;&gt;&gt;</code>. Tách bước nhận job khỏi bước gọi job để guard được drop trước khi chạy job, giúp worker khác lấy việc tiếp.</p>
           <p>Shutdown pool theo thứ tự dừng nhận job → drop tất cả sender → worker xử lý job đã buffer rồi gặp disconnect → join worker. <code>Option::take()</code> có thể lấy sender hoặc handle ra khỏi field bằng cách để lại <code>None</code>. <code>join</code> tiêu thụ thread handle, còn drop handle riêng sẽ tách thread.</p>
-          <p><a href="https://doc.rust-lang.org/stable/book/ch21-00-final-project-a-web-server.html">Rust Book · Multithreaded Web Server</a></p>
+            </details>
+            <p class="chapter-source"><a href="https://doc.rust-lang.org/stable/book/ch21-00-final-project-a-web-server.html">Rust Book · Multithreaded Web Server</a></p>
+          </article>
+
         </section>
 
         <section id="appendices">
